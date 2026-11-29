@@ -1115,7 +1115,18 @@
         background: var(--surface); color: var(--ink) !important; cursor: pointer; font-size: 16px;
         font-family: 'Rubik', sans-serif; gap: 6px;
         display: flex; align-items: center; justify-content: center; flex: none;
+        margin-inline-start: auto;
     }
+    /* §6.11 (29.11): "צבעים קבועים בכל מצב... בלי הוורוד של התבנית" -
+       רקע לבן, מסגרת --line-strong, טקסט וחץ --ink; ריחוף: רקע --blush. */
+    .kb-account-back, .kb-account-back:hover, .kb-account-back:focus, .kb-account-back:active {
+        background: #fff !important; background-color: #fff !important;
+        border: 1px solid var(--line-strong) !important; color: var(--ink) !important;
+        box-shadow: none !important;
+    }
+    .kb-account-back:hover { background: var(--blush) !important; background-color: var(--blush) !important; }
+    .kb-account-back:focus { outline: none !important; }
+    .kb-account-back:focus-visible { outline: 2px solid var(--bordeaux) !important; outline-offset: 2px; }
     /* תיקון (דווח בפועל: קישורי "כתבו לנו"/"חשבונית" בתוך הכרטיסים הלבנים
        הציגו ורוד - color של התבנית על <a> גלובלי, לא var(--bordeaux)) -
        קישורי טקסט רגילים (בלי class ייעודי כמו kb-account-quiet-link)
@@ -1827,7 +1838,7 @@
             <div class="kb-modal-handle"></div>
             <div id="kb-payment-admin-badge" style="display:none;text-align:center;background:#A3262A;color:#fff;border-radius:8px;padding:4px 10px;font-size:12px;margin-bottom:10px;">מצב בדיקה: חלון תשלום לאדמין בלבד</div>
             <h2 class="kb-modal-title" id="kb-payment-title" style="text-align:center;"></h2>
-            <p class="kb-modal-text" style="text-align:right;">תמיד אני אוהב את השיחות שלנו <strong>שתומכות ועוזרות להתקדם החיים.</strong>. יחד עם זה, כמו הרבה דברים בחיים, אני עולה כסף, ועד עכשיו נורית שילמה עליי.</p>
+            <p class="kb-modal-text" style="text-align:right;">תמיד אני אוהב את השיחות שלנו <strong>שתומכות ועוזרות להתקדם בחיים...</strong> יחד עם זה, כמו הרבה דברים בחיים, אני עולה כסף, ועד עכשיו נורית שילמה עליי.</p>
             <p class="kb-modal-text" style="text-align:right;">  אני מזמין אותך להמשיך ולהשתמש באפליקציה,<br>  ואני <strong>יודע מניסיון רב</strong> שהשימוש נותן המון ערך ולאורך זמן.
 </p>
 			<p class="kb-modal-text" style="text-align:right;">בניתי שלושה מסלולים, ורק צריך לבחור את המתאים לך ביותר.</p>
@@ -1929,12 +1940,13 @@
          של kb-reading-screen (hidden, מוחלף ל-display:flex ב-JS). -->
     <div id="kb-account-screen" class="kb-account-screen" hidden>
         <div class="kb-account-header">
-            <!-- עדכון §6.11: כפתור חזרה בולט (חץ + המילה "חזרה"), לא עיגול-אייקון בלבד. -->
+            <!-- עדכון §6.11 (29.11): הכותרת מימין, כפתור החזרה בצד שמאל
+                 (margin-inline-start:auto ב-CSS), חץ + המילה "חזרה". -->
+            <h1 style="margin:0;font-size:22px;font-weight:500;">האזור שלי</h1>
             <button type="button" class="kb-account-back" id="kb-account-back-btn">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
                 חזרה
             </button>
-            <h1 style="margin:0;font-size:22px;font-weight:500;">האזור שלי</h1>
         </div>
         <div id="kb-account-body" class="kb-account-body">
 
@@ -2093,6 +2105,21 @@
             <div class="kb-modal-actions">
                 <button type="button" class="btn-main" id="kb-credits-exhausted-contact">כתבו לנו</button>
                 <button type="button" class="kb-btn kb-btn--quiet" id="kb-credits-exhausted-close" style="align-self:center;">סגירה</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- §7.2ה: נגמרה המכסה של סוג אחד, למשתמש עם מסלול בתשלום פעיל - חלון
+         מצב (3.4), לא חלון ההצטרפות. התוכן נבנה ב-kbShowQuotaStatusModal. -->
+    <div id="kb-quota-status-modal" class="kb-modal-scrim" hidden>
+        <div class="kb-modal" role="dialog" aria-modal="true" aria-labelledby="kb-quota-status-title">
+            <div class="kb-modal-handle"></div>
+            <h2 class="kb-modal-title" id="kb-quota-status-title"></h2>
+            <p class="kb-modal-text" id="kb-quota-status-text"></p>
+            <div class="kb-modal-actions">
+                <button type="button" class="btn-main" id="kb-quota-status-continue" style="display:none;"></button>
+                <div id="kb-quota-status-upgrade" style="display:flex;flex-direction:column;gap:6px;"></div>
+                <button type="button" class="kb-btn kb-btn--quiet" id="kb-quota-status-close" style="align-self:center;">סגירה</button>
             </div>
         </div>
     </div>
@@ -2272,7 +2299,7 @@
     // מוצג בקטן ואפור בתחתית תפריט ה-☰ (kb-version-marker), ונכתב גם
     // ל-console בכל טעינת עמוד - כדי שאפשר לוודא מהר, גם בלי לפתוח
     // DevTools, שגרסת ה-staging שנבדקת היא באמת זו שהודבקה לאחרונה.
-    const KB_VERSION = '2026-11-29 12:00';
+    const KB_VERSION = '2026-11-29 20:00';
     console.log('[DCard] KB_VERSION =', KB_VERSION);
 
     // סעיף 6.5 (עדכון, "כשהמקלדת נפתחת, התיבה וכפתוריה נשארים גלויים"):
@@ -2731,6 +2758,136 @@
         }
     }
 
+    // §7.2ה: "נגמרה המכסה של סוג אחד (משתמש בתשלום)" - לא פותחים את חלון
+    // ההצטרפות למי שיש לו מסלול פעיל, אלא חלון מצב עם היתרות. אורח/מבוטל
+    // ממשיכים כמו קודם (kbHandleCreditsExhausted). statusData - תשובת
+    // /account/status אם כבר יש (חוסך קריאה); אחרת נטענת כאן.
+    const kbQuotaStatusModal = document.getElementById('kb-quota-status-modal');
+    const kbQuotaStatusTitle = document.getElementById('kb-quota-status-title');
+    const kbQuotaStatusText = document.getElementById('kb-quota-status-text');
+    const kbQuotaStatusContinue = document.getElementById('kb-quota-status-continue');
+    const kbQuotaStatusUpgrade = document.getElementById('kb-quota-status-upgrade');
+    const kbQuotaStatusClose = document.getElementById('kb-quota-status-close');
+    let kbQuotaContinueMode = null;
+    function kbCloseQuotaStatusModal() {
+        kbQuotaStatusModal.hidden = true;
+    }
+    kbQuotaStatusClose.addEventListener('click', kbCloseQuotaStatusModal);
+    kbQuotaStatusModal.addEventListener('click', function (e) {
+        if (e.target === kbQuotaStatusModal) kbCloseQuotaStatusModal();
+    });
+    // "המשך עם {הסוג השני}" - אותה שאלה (עדיין בתיבה, pathChosen עדיין
+    // false), ישר לערבוב. כבר ידוע שנשאר מהסוג הזה, אז בלי בדיקה נוספת.
+    kbQuotaStatusContinue.addEventListener('click', function () {
+        const mode = kbQuotaContinueMode;
+        kbCloseQuotaStatusModal();
+        if (!mode || pathChosen) return;
+        kbSavePendingQuestionAndMode(mode);
+        kbProceedWithPath(mode, ( 'chat' === mode ) ? btnPathChat : btnPathMessage);
+    });
+
+    async function kbHandleCreditsExhaustedForMode(mode, anchorEl, statusData) {
+        let data = statusData;
+        if (!data) {
+            try {
+                const res = await dcardFetch('/wp-json/dcard/v1/account/status?_=' + Date.now(), { method: 'GET', headers: dcardHeaders(), cache: 'no-store' });
+                data = await res.json();
+            } catch (err) {
+                data = null;
+            }
+        }
+        const plan = ( data && data.success ) ? data.current_plan : '';
+        if (!plan || 'free' === plan || 'cancelled' === plan) {
+            kbHandleCreditsExhausted(anchorEl);
+            return;
+        }
+        kbShowQuotaStatusModal(mode, data);
+    }
+
+    async function kbShowQuotaStatusModal(mode, data) {
+        const msgLeft = Math.max(0, parseInt(data.current_credits_msg, 10) || 0);
+        const chatLeft = Math.max(0, parseInt(data.current_credits_chat, 10) || 0);
+        const renewDate = data.plan_expires_at ? kbFormatAccountDate(data.plan_expires_at) : '';
+        const otherMode = ( 'chat' === mode ) ? 'message' : 'chat';
+        const otherLeft = ( 'chat' === otherMode ) ? chatLeft : msgLeft;
+
+        kbQuotaStatusTitle.textContent = (userName ? userName + ', ' : '') +
+            ( ( 'chat' === mode ) ? 'הדיאלוגים המכוונים' : 'קבלות המסר' ) + ' לחודש הזה נוצלו';
+        kbQuotaStatusText.innerHTML = '';
+        kbQuotaStatusText.appendChild(document.createTextNode('במסלול ' + (data.plan_label || '') + ' נותרו לך החודש: '));
+        const strong = document.createElement('strong');
+        strong.textContent = msgLeft + ' קבלות מסר · ' + chatLeft + ' דיאלוגים מכוונים';
+        kbQuotaStatusText.appendChild(strong);
+        kbQuotaStatusText.appendChild(document.createTextNode('.' + (renewDate ? ' המכסה מתחדשת ב־' + renewDate + '.' : '')));
+
+        // "המשך עם…" רק אם נשאר מהסוג השני, ורק לפני שנבחר מסלול (בתחילת
+        // שאלה). באמצע קריאה (שליפה/מעבר לדיאלוג) אין "המשך" - רק המידע.
+        kbQuotaContinueMode = ( otherLeft > 0 && !pathChosen ) ? otherMode : null;
+        kbQuotaStatusContinue.style.display = kbQuotaContinueMode ? '' : 'none';
+        kbQuotaStatusContinue.textContent = 'המשך עם ' + ( ( 'chat' === otherMode ) ? 'דיאלוג מכוון' : 'קבלת מסר' );
+
+        kbQuotaStatusUpgrade.innerHTML = '<p class="kb-modal-text" style="margin:0;text-align:center;">טוען…</p>';
+        kbQuotaStatusModal.hidden = false;
+        (kbQuotaContinueMode ? kbQuotaStatusContinue : kbQuotaStatusClose).focus();
+
+        let plans = kbPaymentPlansCache;
+        if (!plans) {
+            try {
+                const res = await dcardFetch('/wp-json/dcard/v1/plans', { method: 'GET' });
+                const pd = await res.json();
+                if (pd && pd.success && pd.plans) plans = kbPaymentPlansCache = pd.plans;
+            } catch (err) { /* ממשיכים בלי רשימת מסלולים */ }
+        }
+        kbRenderQuotaUpgrade(data.current_plan, plans, renewDate);
+    }
+
+    function kbRenderQuotaUpgrade(currentPlanId, plans, renewDate) {
+        kbQuotaStatusUpgrade.innerHTML = '';
+        const sorted = (plans || []).slice().sort(function (a, b) { return (a.price || 0) - (b.price || 0); });
+        const current = sorted.find(function (p) { return p.id === currentPlanId; });
+        const higher = current ? sorted.find(function (p) { return (p.price || 0) > (current.price || 0); }) : null;
+
+        if (higher) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn-outline';
+            btn.textContent = 'שדרוג למסלול ' + higher.label;
+            // עד שתיבנה החלפה עצמית: חלון "כתבו לנו" עם המסלול מסומן מראש.
+            btn.addEventListener('click', function () {
+                kbCloseQuotaStatusModal();
+                kbOpenContactModal('אשמח לשדרג למסלול ' + higher.label + '.', 'החלפת מסלול');
+            });
+            const sub = document.createElement('p');
+            sub.className = 'kb-modal-text';
+            sub.style.cssText = 'margin:0;text-align:center;font-size:13px;color:var(--muted);';
+            sub.textContent = (higher.unlimited_msg ? 'ללא הגבלה' : higher.credits_msg) + ' קבלות מסר · ' +
+                (higher.unlimited_chat ? 'ללא הגבלה' : higher.credits_chat) + ' דיאלוגים · ' + higher.price + ' ₪ לחודש';
+            kbQuotaStatusUpgrade.appendChild(btn);
+            kbQuotaStatusUpgrade.appendChild(sub);
+            return;
+        }
+
+        // במסלול הגבוה ביותר (או כשלא ידוע מה מעליו): רק "כתבו לנו".
+        const p = document.createElement('p');
+        p.className = 'kb-modal-text';
+        p.style.cssText = 'margin:0;text-align:center;';
+        if (current) {
+            p.appendChild(document.createTextNode('זה המסלול הגבוה ביותר.' + (renewDate ? ' המכסה תתחדש ב־' + renewDate + '.' : '') + ' '));
+        }
+        p.appendChild(document.createTextNode('אם צריך יותר, '));
+        const a = document.createElement('a');
+        a.href = '#';
+        a.textContent = 'כתבו לנו';
+        a.addEventListener('click', function (e) {
+            e.preventDefault();
+            kbCloseQuotaStatusModal();
+            kbOpenContactModal();
+        });
+        p.appendChild(a);
+        p.appendChild(document.createTextNode('.'));
+        kbQuotaStatusUpgrade.appendChild(p);
+    }
+
     // תיקון (21.11, החלפת §7.2ג): "לא להחזיק את המשתמש ולא לחכות" - בוטלו
     // kbWaitForPlanUpdate/kbCheckPaymentWithModal (פולינג חוסם + חלונות
     // "רגע…"/"בודקים את התשלום"). העדכון עכשיו קורה אך ורק ברקע, בלי לחסום
@@ -2882,7 +3039,7 @@
                 return true;
             }
 
-            kbHandleCreditsExhausted(anchorEl || triggerBtn);
+            kbHandleCreditsExhaustedForMode(mode, anchorEl || triggerBtn, data); // §7.2ה
             return false;
         } catch (err) {
             console.warn('[DCard Quota] pre-shuffle credits check failed (non-fatal):', err);
@@ -5040,7 +5197,7 @@
                     // בנוסף את שורת "תקלה בחיבור" הגנרית. kbStage - הבמה
                     // גלויה כרגע (זה קורה בזמן שליפת הקלף), אז זה העוגן
                     // הנכון להתראה אם triggerPaymentWall ייכשל.
-                    kbHandleCreditsExhausted(kbStage);
+                    kbHandleCreditsExhaustedForMode(mode, kbStage); // §7.2ה
                     throw new Error('kb_handled');
                 }
                 if (403 === drawRes.status && 'daily_limit_reached' === drawData.code) {
@@ -5820,7 +5977,7 @@
                 }
                 // chatInputArea - גלוי כרגע (זה קורה בזמן שיחה), עוגן
                 // סביר להתראה אם triggerPaymentWall ייכשל.
-                kbHandleCreditsExhausted(chatInputArea);
+                kbHandleCreditsExhaustedForMode('chat', chatInputArea); // §7.2ה
                 return;
             }
 
