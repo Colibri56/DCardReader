@@ -1131,6 +1131,14 @@
         color: var(--bordeaux) !important; font-family: 'Rubik', sans-serif; font-size: 15px;
         text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
     }
+    /* §6.11 "קישורים באזור שלי": בלי רקע בשום מצב (ריחוף/פוקוס/לחיצה) -
+       מנטרל את עיצוב הכפתורים של התבנית. פוקוס מקלדת בלבד: קו מתאר בורדו. */
+    .kb-account-quiet-link:hover, .kb-account-quiet-link:focus, .kb-account-quiet-link:active,
+    .kb-account-quiet-link:focus-visible {
+        background: transparent !important; background-color: transparent !important;
+        box-shadow: none !important; border: none !important; outline: none !important;
+    }
+    .kb-account-quiet-link:focus-visible { outline: 2px solid var(--bordeaux) !important; outline-offset: 2px; }
     .kb-account-progress-label-row { display: flex; justify-content: space-between; font-size: 15px; }
     .kb-account-progress-label-row span:last-child { color: var(--muted); }
     .kb-account-progress-track { height: 8px; border-radius: 4px; background: var(--blush); overflow: hidden; }
@@ -1161,6 +1169,11 @@
        של התבנית (שכנראה ממלא ברקע בורדו מלא, הופך את הטקסט ללבן). */
     #kb-cancel-modal .btn-outline:hover {
         background: var(--blush) !important; color: var(--bordeaux) !important; border-color: var(--bordeaux) !important;
+    }
+    /* §6.12 כפתור "מחיקת החשבון": ריחוף/פוקוס - רקע --error וטקסט לבן
+       (ה-style המוטבע קובע רק את מצב המנוחה; !important כאן גובר עליו). */
+    #kb-delete-confirm-btn:not(:disabled):hover, #kb-delete-confirm-btn:not(:disabled):focus {
+        background: var(--error) !important; color: #fff !important; border-color: var(--error) !important;
     }
 
     #kb-main-content { display: flex; flex-direction: column; gap: 30px; }
@@ -2259,7 +2272,7 @@
     // מוצג בקטן ואפור בתחתית תפריט ה-☰ (kb-version-marker), ונכתב גם
     // ל-console בכל טעינת עמוד - כדי שאפשר לוודא מהר, גם בלי לפתוח
     // DevTools, שגרסת ה-staging שנבדקת היא באמת זו שהודבקה לאחרונה.
-    const KB_VERSION = '2026-11-27 12:00';
+    const KB_VERSION = '2026-11-29 12:00';
     console.log('[DCard] KB_VERSION =', KB_VERSION);
 
     // סעיף 6.5 (עדכון, "כשהמקלדת נפתחת, התיבה וכפתוריה נשארים גלויים"):
@@ -3631,7 +3644,9 @@
         kbAccountTransactions.innerHTML = '<p class="kb-modal-text">טוען…</p>';
         kbAccountCancelLink.style.display = 'none';
         try {
-            const res = await dcardFetch('/wp-json/dcard/v1/account/details', { method: 'GET', headers: dcardHeaders() });
+            // §6.11: "הנתונים מתרעננים בכל פתיחה של 'האזור שלי'" - בלי מטמון
+            // (no-store + פרמטר משתנה, גם מול Cloudflare), כדי שהקרדיטים יהיו עדכניים.
+            const res = await dcardFetch('/wp-json/dcard/v1/account/details?_=' + Date.now(), { method: 'GET', headers: dcardHeaders(), cache: 'no-store' });
             const data = await res.json();
             if (!data || !data.success) {
                 kbAccountPlanCard.innerHTML = '<p class="kb-modal-text">לא הצלחנו לטעון את הפרטים כרגע.</p>';
@@ -3651,7 +3666,8 @@
             // עדכון §6.11: מסלול חינמי מוצג כ"אורח" (לא "חינמי") - תצוגה
             // בלבד, במסך הזה בלבד (data.current_plan/plan_label עצמם לא
             // משתנים - עמוד הלקוחות באדמין וכל שאר התצוגות ממשיכות "חינמי").
-            const planDisplayLabel = isFree ? 'אורח' : data.plan_label;
+            // §6.11: "מסלול {שם}" (למשל "מסלול סביון"). "אורח" נשאר בלי קידומת.
+            const planDisplayLabel = isFree ? 'אורח' : ('מסלול ' + (data.plan_label || ''));
             let planHtml = '<div style="display:flex;justify-content:space-between;align-items:flex-start;">' +
                 '<div style="display:flex;flex-direction:column;gap:4px;">' +
                 '<span style="font-size:20px;font-weight:500;">' + planDisplayLabel + '</span>';
@@ -3718,7 +3734,7 @@
                 kbAccountTransactions.innerHTML = '<p class="kb-modal-text" style="padding:14px 0;">עוד לא היו תשלומים.</p>';
             } else {
                 kbAccountTransactions.innerHTML = data.transactions.map(function (tx) {
-                    return '<div class="kb-account-tx-row"><span>' + kbFormatAccountDate(tx.transaction_date) + ' · ' + tx.plan_label + '</span>' +
+                    return '<div class="kb-account-tx-row"><span>' + kbFormatAccountDate(tx.transaction_date) + ' · מסלול ' + tx.plan_label + '</span>' +
                         '<span style="font-weight:500;">' + tx.amount + ' ₪</span></div>';
                 }).join('');
             }
@@ -3752,6 +3768,19 @@
         kbAccountScreen.hidden = true;
     }
     kbMenuMyAccount.addEventListener('click', kbOpenAccountScreen);
+    // §6.12: כפתור "חידוש המנוי" במייל הביטול מוביל ל-?kb=account, שפותח
+    // את "האזור שלי". מנקים את הפרמטר מהכתובת כדי שרענון לא יפתח שוב.
+    (function kbOpenAccountFromUrl() {
+        let params;
+        try { params = new URLSearchParams(window.location.search); } catch (e) { return; }
+        if ('account' !== params.get('kb')) return;
+        params.delete('kb');
+        try {
+            const qs = params.toString();
+            history.replaceState(history.state, '', window.location.pathname + (qs ? '?' + qs : '') + window.location.hash);
+        } catch (e) { /* ignore */ }
+        if (dcardIsRegistered()) kbOpenAccountScreen();
+    })();
     kbAccountBackBtn.addEventListener('click', kbCloseAccountScreen);
 
     kbAccountDeleteLink.addEventListener('click', function (e) {
@@ -3810,7 +3839,9 @@
             const res = await dcardFetch('/wp-json/dcard/v1/account/cancel', {
                 method: 'POST',
                 headers: dcardHeaders(),
-                body: JSON.stringify({ reason: kbCancelSelectedReason || '' })
+                // app_url - כתובת דף האפליקציה, לכפתור "חידוש המנוי" במייל
+                // ללקוח (§6.12), כדי שיעבוד גם ב-staging וגם ב-production.
+                body: JSON.stringify({ reason: kbCancelSelectedReason || '', app_url: window.location.origin + window.location.pathname })
             });
             const data = await res.json();
             if (!data || !data.success) {

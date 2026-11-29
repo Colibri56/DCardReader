@@ -367,7 +367,8 @@ class DCard_REST_Controller {
 			'callback'            => array( $this, 'account_cancel' ),
 			'permission_callback' => array( $this, 'verify_nonce_if_present' ),
 			'args'                => array(
-				'reason' => array( 'required' => false ),
+				'reason'  => array( 'required' => false ),
+				'app_url' => array( 'required' => false ),
 			),
 		) );
 
@@ -1265,6 +1266,7 @@ class DCard_REST_Controller {
 		$data = $this->enforce_end_session_consistency( $result['data'] );
 		$data = $this->enforce_card_cap_consistency( $data, count( $session['drawn_cards'] ), $session['user_gender'] );
 		$data = $this->enforce_card_turn_floor( $data, $new_card_turn_count, $is_final_turn );
+		$data['speak'] = self::personalize_summary_closing( (string) $data['speak'], $session['user_name'] );
 
 		// turn_count and card_turn_count are server-owned; everything else in
 		// memory_update is trusted.
@@ -2519,6 +2521,15 @@ class DCard_REST_Controller {
 
 		$reason = sanitize_text_field( (string) $request->get_param( 'reason' ) );
 
+		// כתובת דף האפליקציה לכפתור "חידוש המנוי" במייל ללקוח. רק מאותו
+		// host כמו האתר (לא מפנים מייל לכתובת חיצונית); אחרת דף הבית.
+		$app_url  = esc_url_raw( (string) $request->get_param( 'app_url' ) );
+		$app_host = $app_url ? wp_parse_url( $app_url, PHP_URL_HOST ) : '';
+		if ( ! $app_host || strtolower( $app_host ) !== strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) ) ) {
+			$app_url = home_url( '/' );
+		}
+		$renew_url = add_query_arg( 'kb', 'account', $app_url );
+
 		$api_configured = DCARD_CARDCOM_API_URL && DCARD_CARDCOM_TERMINAL && DCARD_CARDCOM_API_USER;
 		$recurring_id   = $user['cardcom_recurring_id'];
 
@@ -2566,7 +2577,7 @@ class DCard_REST_Controller {
 			}
 
 			DCard_Mailer::send_cancellation_admin_email( $user, $recurring_id, $reason, false );
-			DCard_Mailer::send_cancellation_customer_email( $user );
+			DCard_Mailer::send_cancellation_customer_email( $user, $renew_url );
 
 			return new WP_REST_Response( array( 'success' => true, 'plan_expires_at' => $user['plan_expires_at'] ), 200 );
 		}
@@ -2579,7 +2590,7 @@ class DCard_REST_Controller {
 		}
 
 		DCard_Mailer::send_cancellation_admin_email( $user, $recurring_id, $reason, true );
-		DCard_Mailer::send_cancellation_customer_email( $user );
+		DCard_Mailer::send_cancellation_customer_email( $user, $renew_url );
 
 		return new WP_REST_Response( array( 'success' => true, 'plan_expires_at' => $user['plan_expires_at'] ), 200 );
 	}
@@ -2897,6 +2908,29 @@ class DCard_REST_Controller {
 	 * this session) for the summary email. Untrusted client input - only
 	 * well-formed http(s) URLs survive, capped at 3 (MAX_CARDS).
 	 */
+	/**
+	 * §7.2ד "סגירת שיחה בסיכום": "{שם}, סיכמתי את השיחה עבורך." ואז
+	 * "אשמח להיפגש שוב לשאלה נוספת.". המודל *כן* מקבל את השם (display_name
+	 * ב-build_state_payload), אבל ההנחיה (agent-brain-instructions.md,
+	 * שלב ט) אומרת לו לכתוב את השורה בלי שם, והשם נוסף כאן - כך הוא תמיד
+	 * מדויק. הגנה מכפילות: אם המודל בכל זאת כתב משהו לפני "סיכמתי" באותה
+	 * שורה (שם מלא, שם פרטי, בלי פסיק...), לא נוגעים. בלי שם - כמו שהיא.
+	 */
+	private static function personalize_summary_closing( $speak, $user_name ) {
+		$line = 'סיכמתי את השיחה עבורך.';
+		$name = trim( (string) $user_name );
+		$pos  = strpos( $speak, $line );
+		if ( '' === $name || false === $pos ) {
+			return $speak;
+		}
+		$line_start = strrpos( substr( $speak, 0, $pos ), "\n" );
+		$prefix     = substr( $speak, false === $line_start ? 0 : $line_start + 1, $pos - ( false === $line_start ? 0 : $line_start + 1 ) );
+		if ( '' !== trim( $prefix, " \t\r>*_-" ) ) {
+			return $speak;
+		}
+		return substr_replace( $speak, $name . ', ' . $line, $pos, strlen( $line ) );
+	}
+
 	/**
 	 * Defense against the model setting `end_session: true` while `speak`
 	 * still contains a real question (seen live: it asked a genuine

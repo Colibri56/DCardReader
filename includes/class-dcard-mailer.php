@@ -95,22 +95,33 @@ class DCard_Mailer {
 	 * מצב ביניים), כי מנקודת המבט של הלקוח התוצאה זהה: הבקשה התקבלה,
 	 * הגישה ממשיכה עד התאריך.
 	 */
-	public static function send_cancellation_customer_email( array $user ) {
+	public static function send_cancellation_customer_email( array $user, $renew_url = '' ) {
 		if ( ! $user['email'] ) {
 			return false;
 		}
 
-		$subject    = 'הקורא בקלפים – המנוי שלך בוטל';
+		$name       = $user['name'] ? $user['name'] : '';
+		$gender     = isset( $user['gender'] ) ? $user['gender'] : '';
+		$want_back  = ( 'female' === $gender ) ? 'תרצי' : ( ( 'male' === $gender ) ? 'תרצה' : 'תרצה/י' );
+		$come_back  = ( 'female' === $gender ) ? 'תחזרי' : ( ( 'male' === $gender ) ? 'תחזור' : 'תחזור/י' );
+		$subject    = ( $name ? $name . ', ' : '' ) . 'המנוי שלך בוטל, ואנחנו כאן כש' . $want_back . ' לחזור';
 		$expires_at = self::format_date_only( $user['plan_expires_at'] );
+		if ( ! $renew_url ) {
+			$renew_url = add_query_arg( 'kb', 'account', home_url( '/' ) );
+		}
 
 		ob_start();
 		?>
-		<div dir="rtl" style="font-family: Arial, Helvetica, sans-serif; max-width: 600px; margin: 0 auto; color: #222;">
-			<p>שלום <?php echo esc_html( $user['name'] ? $user['name'] : '' ); ?>,</p>
-			<p>לבקשתך, המנוי שלך בוטל.</p>
-			<p>אפשר להמשיך להשתמש באפליקציה עד <?php echo esc_html( $expires_at ); ?>, ולא יהיו חיובים נוספים.</p>
-			<p>אם תרצה/י לחזור, אפשר להצטרף מחדש בכל עת מתוך האפליקציה.</p>
-			<p>תודה שהיית/ת איתנו,<br />הקורא בקלפים</p>
+		<div dir="rtl" style="font-family: Arial, Helvetica, sans-serif; max-width: 600px; margin: 0 auto; color: #222; line-height: 1.7;">
+			<p>שלום <?php echo esc_html( $name ); ?>,</p>
+			<p>לבקשתך, המנוי שלך בוטל, ולא יהיו חיובים נוספים.</p>
+			<p><strong>עד <?php echo esc_html( $expires_at ); ?> הכול עדיין פתוח עבורך:</strong> אפשר להמשיך לשאול, לשלוף קלפים ולהעמיק בדיאלוג המכוון.</p>
+			<p><strong>שינית את דעתך?</strong> אפשר לחדש את המנוי בלחיצה אחת, בלי להזין שוב פרטי תשלום.</p>
+			<p style="text-align: center; margin: 24px 0;">
+				<a href="<?php echo esc_url( $renew_url ); ?>" style="display: inline-block; background: #8B1E3F; color: #fff; text-decoration: none; font-weight: bold; padding: 12px 28px; border-radius: 30px; font-size: 15px;">חידוש המנוי</a>
+			</p>
+			<p>ואם <?php echo esc_html( $come_back ); ?> אחרי <?php echo esc_html( $expires_at ); ?>, נשמח לפגוש אותך שוב. כל תשובה מתחילה בשאלה אחת ובקלף אחד.</p>
+			<p>תודה על הזמן שבילית עם הקורא בקלפים,<br />נורית</p>
 		</div>
 		<?php
 		$body    = ob_get_clean();
