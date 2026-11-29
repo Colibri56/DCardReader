@@ -107,7 +107,9 @@ class DCard_Mailer {
 		$subject    = ( $name ? $name . ', ' : '' ) . 'המנוי שלך בוטל, ואנחנו כאן כש' . $want_back . ' לחזור';
 		$expires_at = self::format_date_only( $user['plan_expires_at'] );
 		if ( ! $renew_url ) {
-			$renew_url = add_query_arg( 'kb', 'account', home_url( '/' ) );
+			// בלי קישור אישי (לא הונפק טוקן) - דף הבית בלבד, לא "האזור שלי"
+			// של מי שמחובר בדפדפן.
+			$renew_url = home_url( '/' );
 		}
 
 		ob_start();
@@ -128,6 +130,53 @@ class DCard_Mailer {
 		$headers = array( 'Content-Type: text/html; charset=UTF-8' );
 
 		return wp_mail( $user['email'], $subject, $body, $headers );
+	}
+
+	/**
+	 * §6.11 "חידוש המנוי" - מייל קצר ללקוח, רק אחרי שקארדקום אישרה.
+	 */
+	public static function send_renewal_customer_email( array $user ) {
+		if ( ! $user['email'] ) {
+			return false;
+		}
+
+		$name       = $user['name'] ? $user['name'] : '';
+		$next_bill  = self::format_date_only( $user['plan_expires_at'] );
+		$subject    = ( $name ? $name . ', ' : '' ) . 'המנוי שלך חודש';
+
+		ob_start();
+		?>
+		<div dir="rtl" style="font-family: Arial, Helvetica, sans-serif; max-width: 600px; margin: 0 auto; color: #222; line-height: 1.7;">
+			<p>שלום <?php echo esc_html( $name ); ?>,</p>
+			<p>המנוי שלך חודש. החיוב הבא: <?php echo esc_html( $next_bill ); ?>.</p>
+			<p>שמחים שנמשיך יחד,<br />נורית</p>
+		</div>
+		<?php
+		$body = ob_get_clean();
+
+		return wp_mail( $user['email'], $subject, $body, array( 'Content-Type: text/html; charset=UTF-8' ) );
+	}
+
+	/** §6.11 "חידוש המנוי" - עדכון קצר למנהל. */
+	public static function send_renewal_admin_email( array $user, $recurring_id ) {
+		$admin_email = get_option( 'admin_email' );
+		if ( ! $admin_email ) {
+			return false;
+		}
+
+		$plan_label = DCard_Plans::label_for_plan( $user['current_plan'] );
+		$subject    = 'הקורא בקלפים – חידוש מנוי: ' . ( $user['name'] ? $user['name'] : $user['email'] ) . ' (' . $plan_label . ')';
+
+		$body = '<div dir="rtl" style="font-family: Arial, Helvetica, sans-serif; max-width: 600px; margin: 0 auto; color: #222; line-height: 1.8;">'
+			. '<p>מנוי שבוטל חודש אוטומטית בקארדקום.</p>'
+			. '<p>שם: ' . esc_html( $user['name'] ? $user['name'] : '(ללא שם)' ) . '<br />'
+			. 'מייל: ' . esc_html( $user['email'] ) . '<br />'
+			. 'מסלול: ' . esc_html( $plan_label ) . '<br />'
+			. 'הוראת קבע: ' . esc_html( $recurring_id ) . ' (פעילה מחדש)<br />'
+			. 'החיוב הבא: ' . esc_html( self::format_date_only( $user['plan_expires_at'] ) ) . '</p>'
+			. '</div>';
+
+		return wp_mail( $admin_email, $subject, $body, array( 'Content-Type: text/html; charset=UTF-8' ) );
 	}
 
 	/**

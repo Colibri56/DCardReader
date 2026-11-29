@@ -1178,7 +1178,7 @@
     /* עדכון §6.11: "ריחוף על הכפתור המשני לא ממלא אותו: רק רקע --blush,
        הטקסט והמסגרת נשארים בורדו" - מנטרל את ריחוף btn-outline הגלובלי
        של התבנית (שכנראה ממלא ברקע בורדו מלא, הופך את הטקסט ללבן). */
-    #kb-cancel-modal .btn-outline:hover {
+    #kb-cancel-modal .btn-outline:hover, #kb-renew-modal .btn-outline:hover, #kb-account-renew-btn:hover {
         background: var(--blush) !important; color: var(--bordeaux) !important; border-color: var(--bordeaux) !important;
     }
     /* §6.12 כפתור "מחיקת החשבון": ריחוף/פוקוס - רקע --error וטקסט לבן
@@ -1960,6 +1960,11 @@
                      controller.php): שומר את הבקשה ומודיע למנהל, לא
                      מבטל בפועל בקארדקום עדיין (אין עדיין API מחובר). -->
                 <button type="button" class="kb-account-quiet-link" id="kb-account-cancel-link" style="display:none;color:var(--muted) !important;">ביטול המנוי</button>
+                <!-- §6.11 "חידוש המנוי": מנוי שבוטל בפועל בקארדקום ועדיין
+                     פעיל עד התאריך (can_self_renew מ-/account/details).
+                     במצב ביניים (בוטל ידנית, renew_manual) - שורת "כתבו לנו". -->
+                <button type="button" class="btn-outline" id="kb-account-renew-btn" style="display:none;">חידוש המנוי</button>
+                <p class="kb-modal-text" id="kb-account-renew-manual" style="display:none;margin:0;">לחידוש המנוי, <a href="#" id="kb-account-renew-contact-link">כתבו לנו</a></p>
             </section>
 
             <!-- 2. הפרטים שלי - docs/account-reference.html חלק 1 -->
@@ -2025,6 +2030,33 @@
             <div class="kb-modal-actions">
                 <button type="button" class="btn-outline" id="kb-cancel-confirm-btn">כן, לבטל את המנוי</button>
                 <button type="button" class="btn-main" id="kb-cancel-stay-btn">להישאר במנוי</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- חלון "לחדש את המנוי?" - §6.11 "חידוש המנוי". -->
+    <div id="kb-renew-modal" class="kb-modal-scrim" hidden>
+        <div class="kb-modal" role="dialog" aria-modal="true" aria-labelledby="kb-renew-title">
+            <div class="kb-modal-handle"></div>
+            <h2 class="kb-modal-title" id="kb-renew-title" style="text-align:center;">לחדש את המנוי?</h2>
+            <p class="kb-modal-text" id="kb-renew-text"></p>
+            <div class="kb-alert-banner" id="kb-renew-send-error" style="display:none;"></div>
+            <div class="kb-modal-actions">
+                <button type="button" class="btn-outline" id="kb-renew-cancel-btn">ביטול</button>
+                <button type="button" class="btn-main" id="kb-renew-confirm-btn">כן, לחדש</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- קישור אישי שלא בתוקף (§6.11) - הודעה ברורה, לעולם לא "האזור שלי"
+         של מי שמחובר בדפדפן. -->
+    <div id="kb-link-invalid-modal" class="kb-modal-scrim" hidden>
+        <div class="kb-modal" role="dialog" aria-modal="true" aria-labelledby="kb-link-invalid-title">
+            <div class="kb-modal-handle"></div>
+            <h2 class="kb-modal-title" id="kb-link-invalid-title" style="text-align:center;">הקישור כבר לא בתוקף</h2>
+            <p class="kb-modal-text">הקישור הזה כבר נוצל או שפג תוקפו. אם זה המכשיר שלך, אפשר לפתוח את "האזור שלי" מהתפריט, או <a href="#" id="kb-link-invalid-contact">כתבו לנו</a>.</p>
+            <div class="kb-modal-actions">
+                <button type="button" class="btn-main" id="kb-link-invalid-close">סגירה</button>
             </div>
         </div>
     </div>
@@ -2299,7 +2331,7 @@
     // מוצג בקטן ואפור בתחתית תפריט ה-☰ (kb-version-marker), ונכתב גם
     // ל-console בכל טעינת עמוד - כדי שאפשר לוודא מהר, גם בלי לפתוח
     // DevTools, שגרסת ה-staging שנבדקת היא באמת זו שהודבקה לאחרונה.
-    const KB_VERSION = '2026-11-29 20:00';
+    const KB_VERSION = '2026-11-29 23:00';
     console.log('[DCard] KB_VERSION =', KB_VERSION);
 
     // סעיף 6.5 (עדכון, "כשהמקלדת נפתחת, התיבה וכפתוריה נשארים גלויים"):
@@ -3759,6 +3791,8 @@
     const kbAccountBackBtn = document.getElementById('kb-account-back-btn');
     const kbAccountPlanCard = document.getElementById('kb-account-plan-card');
     const kbAccountCancelLink = document.getElementById('kb-account-cancel-link');
+    const kbAccountRenewBtn = document.getElementById('kb-account-renew-btn');
+    const kbAccountRenewManual = document.getElementById('kb-account-renew-manual');
     const kbAccountDeleteLink = document.getElementById('kb-account-delete-link');
     const kbAccountName = document.getElementById('kb-account-name');
     const kbAccountNameError = document.getElementById('kb-account-name-error');
@@ -3800,6 +3834,8 @@
         kbAccountPlanCard.innerHTML = '<p class="kb-modal-text">טוען…</p>';
         kbAccountTransactions.innerHTML = '<p class="kb-modal-text">טוען…</p>';
         kbAccountCancelLink.style.display = 'none';
+        kbAccountRenewBtn.style.display = 'none';
+        kbAccountRenewManual.style.display = 'none';
         try {
             // §6.11: "הנתונים מתרעננים בכל פתיחה של 'האזור שלי'" - בלי מטמון
             // (no-store + פרמטר משתנה, גם מול Cloudflare), כדי שהקרדיטים יהיו עדכניים.
@@ -3877,6 +3913,10 @@
             // "ביטול המנוי" מוצג רק במסלול בתשלום פעיל, בלי בקשת ביטול
             // ממתינה כבר קיימת.
             kbAccountCancelLink.style.display = (isFree || isCancelled || cancelPending) ? 'none' : '';
+            // §6.11 "חידוש המנוי": במקום הקישור "ביטול המנוי". השרת קובע
+            // (can_self_renew / renew_manual) - כולל שהתאריך עוד לא עבר.
+            kbAccountRenewBtn.style.display = data.can_self_renew ? '' : 'none';
+            kbAccountRenewManual.style.display = data.renew_manual ? '' : 'none';
 
             // חלק 2: הפרטים שלי
             kbAccountName.value = data.name || '';
@@ -3906,14 +3946,19 @@
     // למעלה (CSS), הגנה גם כאן בצד ה-JS - ניסיון לפתוח את המסך בלי משתמש
     // רשום (dcardIsRegistered) פשוט לא עושה כלום, במקום להציג מסך עם
     // נתונים שלא קיימים. "חזרה למסך הבית" = לא פותחים בכלל.
-    function kbOpenAccountScreen() {
+    // openRenew (§6.11, מהקישור האישי במייל): אחרי הטעינה, אם אפשר לחדש,
+    // נפתח מיד חלון "לחדש את המנוי?". מהתפריט מגיע event - לכן בדיקה מפורשת.
+    async function kbOpenAccountScreen(opts) {
         if (!dcardIsRegistered()) {
             console.warn('[DCard Account] kbOpenAccountScreen called for an unregistered user - ignoring.');
             return;
         }
         kbCloseMenu();
         kbAccountScreen.hidden = false;
-        kbLoadAccountDetails();
+        await kbLoadAccountDetails();
+        if (opts && true === opts.openRenew && kbAccountCurrentData && kbAccountCurrentData.can_self_renew) {
+            kbOpenRenewModal();
+        }
     }
     function kbCloseAccountScreen() {
         kbAccountScreen.hidden = true;
@@ -3925,18 +3970,93 @@
         kbAccountScreen.hidden = true;
     }
     kbMenuMyAccount.addEventListener('click', kbOpenAccountScreen);
-    // §6.12: כפתור "חידוש המנוי" במייל הביטול מוביל ל-?kb=account, שפותח
-    // את "האזור שלי". מנקים את הפרמטר מהכתובת כדי שרענון לא יפתח שוב.
-    (function kbOpenAccountFromUrl() {
+
+    // §6.11: הקישור האישי במייל הביטול - ?kb=renew&t={token}. המשתמש מזוהה
+    // מהטוקן בלבד (POST /account/redeem-link), לא ממי שמחובר בדפדפן. הטוקן
+    // חד-פעמי ומוסיף מכשיר (לא מנתק מכשיר אחר). קישור לא תקף - הודעה ברורה,
+    // ואף פעם לא "האזור שלי" של מישהו אחר. ?kb=account הישן (מיילים
+    // שכבר נשלחו) - מסך הבית בלבד.
+    // kbRedeemingLink - כדי שסנכרון /account/status בטעינה (למטה) לא ירוץ
+    // במקביל עם הזהות הקודמת של הדפדפן.
+    const KB_OPEN_RENEW_FLAG = 'kb_open_renew_after_reload';
+    let kbRedeemingLink = false;
+    const kbLinkInvalidModal = document.getElementById('kb-link-invalid-modal');
+    function kbCloseLinkInvalidModal() { kbLinkInvalidModal.hidden = true; }
+    document.getElementById('kb-link-invalid-close').addEventListener('click', kbCloseLinkInvalidModal);
+    kbLinkInvalidModal.addEventListener('click', function (e) {
+        if (e.target === kbLinkInvalidModal) kbCloseLinkInvalidModal();
+    });
+    document.getElementById('kb-link-invalid-contact').addEventListener('click', function (e) {
+        e.preventDefault();
+        kbCloseLinkInvalidModal();
+        kbOpenContactModal();
+    });
+
+    (function kbHandleAccountLinkFromUrl() {
+        // חזרה מהטעינה מחדש שאחרי החלפת זהות (ר' למטה).
+        let reopen = false;
+        try { reopen = '1' === sessionStorage.getItem(KB_OPEN_RENEW_FLAG); sessionStorage.removeItem(KB_OPEN_RENEW_FLAG); } catch (e) { /* ignore */ }
+        if (reopen && dcardIsRegistered()) {
+            kbOpenAccountScreen({ openRenew: true });
+            return;
+        }
+
         let params;
         try { params = new URLSearchParams(window.location.search); } catch (e) { return; }
-        if ('account' !== params.get('kb')) return;
+        const kb = params.get('kb');
+        if ('account' !== kb && 'renew' !== kb) return;
+        const token = params.get('t') || '';
         params.delete('kb');
-        try {
-            const qs = params.toString();
-            history.replaceState(history.state, '', window.location.pathname + (qs ? '?' + qs : '') + window.location.hash);
-        } catch (e) { /* ignore */ }
-        if (dcardIsRegistered()) kbOpenAccountScreen();
+        params.delete('t');
+        const cleanUrl = window.location.pathname + (params.toString() ? '?' + params.toString() : '') + window.location.hash;
+        try { history.replaceState(history.state, '', cleanUrl); } catch (e) { /* ignore */ }
+
+        if ('renew' !== kb) return; // ?kb=account ישן - מסך הבית בלבד.
+        if (!token) { kbLinkInvalidModal.hidden = false; return; }
+
+        kbRedeemingLink = true;
+        const previousUserId = dcardGetLS(DCARD_LS_KEYS.userId);
+        dcardFetch('/wp-json/dcard/v1/account/redeem-link', {
+            method: 'POST',
+            headers: dcardHeaders(),
+            body: JSON.stringify({ token: token })
+        }).then(function (res) { return res.json(); }).then(function (data) {
+            if (!data || !data.success || !data.deviceToken) {
+                kbRedeemingLink = false;
+                kbCloseAccountScreen();
+                kbLinkInvalidModal.hidden = false;
+                return;
+            }
+            dcardSetLS(DCARD_LS_KEYS.userId, String(data.user_id));
+            dcardSetLS(DCARD_LS_KEYS.deviceToken, data.deviceToken);
+            if (data.email) dcardSetLS(DCARD_LS_KEYS.email, data.email);
+            if (data.name) dcardSetLS(DCARD_LS_KEYS.name, data.name);
+            if (data.gender) dcardSetLS(DCARD_LS_KEYS.gender, data.gender);
+            dcardSetLS(DCARD_LS_KEYS.onboarded, '1');
+
+            // משתמש אחר (או דפדפן בלי משתמש): טוענים מחדש פעם אחת, כדי
+            // שהשיחה, הברכה והסנכרון יתחילו מאפס עם הזהות החדשה.
+            if (String(data.user_id) !== String(previousUserId || '')) {
+                let flagged = false;
+                try { sessionStorage.setItem(KB_OPEN_RENEW_FLAG, '1'); flagged = true; } catch (e) { /* ignore */ }
+                if (flagged) { window.location.replace(cleanUrl); return; }
+            }
+            kbRedeemingLink = false;
+            if (data.name) userName = data.name;
+            if (data.gender) userGender = data.gender;
+            kbUpdateHomeTexts();
+            if (!kbLanding.hidden) {
+                // דפדפן חדש בלי טעינה מחדש (sessionStorage חסום) - מדלגים על דף הכניסה.
+                kbLanding.hidden = true;
+                kbMainContent.style.display = '';
+                initSession();
+            }
+            kbOpenAccountScreen({ openRenew: true });
+        }).catch(function (err) {
+            kbRedeemingLink = false;
+            console.warn('[DCard Account] redeem-link failed:', err);
+            kbLinkInvalidModal.hidden = false;
+        });
     })();
     kbAccountBackBtn.addEventListener('click', kbCloseAccountScreen);
 
@@ -4011,6 +4131,71 @@
             kbShowAlertBanner(kbCancelReasonPills[0], 'kb-cancel-send-error', 'הביטול לא נשלח בגלל תקלה בחיבור.', function () { kbCancelConfirmBtn.click(); });
         } finally {
             kbCancelConfirmBtn.disabled = false;
+        }
+    });
+
+    // חלון "לחדש את המנוי?" (§6.11 "חידוש המנוי") - POST /account/renew.
+    // הצלחה רק אחרי ResponseCode=0 מקארדקום (ר' account_renew_inner); אחרת
+    // מוצגת הודעת השרת עם "נסה שוב" ו"כתבו לנו".
+    const kbRenewModal = document.getElementById('kb-renew-modal');
+    const kbRenewText = document.getElementById('kb-renew-text');
+    const kbRenewConfirmBtn = document.getElementById('kb-renew-confirm-btn');
+    const kbRenewCancelBtn = document.getElementById('kb-renew-cancel-btn');
+
+    function kbOpenRenewModal() {
+        const d = kbAccountCurrentData || {};
+        const nextBill = d.plan_expires_at ? kbFormatAccountDate(d.plan_expires_at) : '';
+        kbRenewText.textContent = 'החיוב הבא יהיה ב־' + nextBill + ', ' + (d.plan_price || '') + ' ₪.';
+        kbHideAlertBanner('kb-renew-send-error');
+        kbRenewModal.hidden = false;
+    }
+    function kbCloseRenewModal() {
+        kbRenewModal.hidden = true;
+    }
+    kbAccountRenewBtn.addEventListener('click', kbOpenRenewModal);
+    document.getElementById('kb-account-renew-contact-link').addEventListener('click', function (e) {
+        e.preventDefault();
+        kbCloseAccountScreen();
+        kbOpenContactModal();
+    });
+    kbRenewCancelBtn.addEventListener('click', kbCloseRenewModal);
+    kbRenewModal.addEventListener('click', function (e) {
+        if (e.target === kbRenewModal) kbCloseRenewModal();
+    });
+    // "כתבו לנו" בשגיאה - סוגרים קודם את החלון ואת "האזור שלי", כדי
+    // שחלון הפנייה לא ייפתח מאחוריהם.
+    function kbShowRenewError(msg) {
+        kbShowAlertBanner(kbRenewText, 'kb-renew-send-error', msg, function () { kbRenewConfirmBtn.click(); }, true);
+        const btns = document.querySelectorAll('#kb-renew-send-error button');
+        const contactBtn = btns[btns.length - 1];
+        if (contactBtn) {
+            contactBtn.addEventListener('click', function () {
+                kbCloseRenewModal();
+                kbCloseAccountScreen();
+            }, true);
+        }
+    }
+    kbRenewConfirmBtn.addEventListener('click', async function () {
+        kbHideAlertBanner('kb-renew-send-error');
+        kbRenewConfirmBtn.disabled = true;
+        const failMsg = 'לא הצלחנו לחדש כרגע. אפשר לנסות שוב, או לכתוב לנו.';
+        try {
+            const res = await dcardFetch('/wp-json/dcard/v1/account/renew', {
+                method: 'POST',
+                headers: dcardHeaders(),
+                body: JSON.stringify({})
+            });
+            const data = await res.json();
+            if (!data || !data.success) {
+                kbShowRenewError((data && data.error) || failMsg);
+                return;
+            }
+            kbCloseRenewModal();
+            kbLoadAccountDetails();
+        } catch (err) {
+            kbShowRenewError(failMsg);
+        } finally {
+            kbRenewConfirmBtn.disabled = false;
         }
     });
 
@@ -4193,7 +4378,7 @@
     // ול-UI עתידי שמציג "נשארו לך X קרדיטים". ***
     // no-op בשקט אם אין deviceToken שמור (משתמש אנונימי) - dcardIsRegistered
     // כבר קיים בדיוק לבדיקה הזו (ר' btnPathMessage/btnSend למעלה).
-    if (dcardIsRegistered()) {
+    if (dcardIsRegistered() && !kbRedeemingLink) {
         dcardFetch('/wp-json/dcard/v1/account/status', {
             method: 'GET',
             headers: dcardHeaders()
@@ -6002,6 +6187,27 @@
                 agentEndedConversation = !!data.endSession;
                 if (!isFinalTurn && !agentEndedConversation) {
                     maybeOfferAnotherCard(data.nextAction);
+                }
+                // §7.2ד "שינוי נושא באמצע דיאלוג": הקורא הציע קריאה חדשה -
+                // כפתור משני "שאלה חדשה" מתחת להודעה. הטקסט שהמשתמש כתב
+                // עובר לתיבת השאלה במסך הבית (אותו מנגנון pendingQuestion
+                // שמשחזר שאלה אחרי טעינה), ואז הזרימה הרגילה של "שאלה חדשה".
+                // אם המשתמש פשוט ממשיך לכתוב - השיחה ממשיכה כרגיל.
+                if (data.suggestNewQuestion && !agentEndedConversation) {
+                    const suggestRow = document.createElement('div');
+                    suggestRow.style.cssText = 'clear:both;margin:8px 0 4px;';
+                    const suggestBtn = document.createElement('button');
+                    suggestBtn.type = 'button';
+                    suggestBtn.className = 'kb-btn kb-btn--secondary kb-suggest-new-question-btn';
+                    suggestBtn.textContent = 'שאלה חדשה';
+                    const newQuestionText = text;
+                    suggestBtn.addEventListener('click', function () {
+                        if (newQuestionText) dcardSetLS(DCARD_LS_KEYS.pendingQuestion, newQuestionText);
+                        window.dcardStartNewReading();
+                    });
+                    suggestRow.appendChild(suggestBtn);
+                    chatHistory.appendChild(suggestRow);
+                    suggestRow.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
                 }
             } else if (404 === res.status) {
                 // אותו תיקון כמו ב-runCardAI למעלה (timeout אמיתי - הסשן

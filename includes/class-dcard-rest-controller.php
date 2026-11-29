@@ -372,6 +372,27 @@ class DCard_REST_Controller {
 			),
 		) );
 
+		// §6.11 "חידוש המנוי" - מנוי שבוטל ועדיין פעיל עד התאריך:
+		// RecurringPayments.IsActive=true בקארדקום, ורק אחרי הצלחה מנקים
+		// את סימני הביטול. ר' account_renew_inner.
+		register_rest_route( self::NAMESPACE_, '/account/renew', array(
+			'methods'             => 'POST',
+			'callback'            => array( $this, 'account_renew' ),
+			'permission_callback' => array( $this, 'verify_nonce_if_present' ),
+		) );
+
+		// §6.11: הקישור האישי במייל הביטול (?kb=renew&t=...). מזהה את
+		// המשתמש מהטוקן בלבד (לא מהדפדפן), שורף אותו, ומוסיף מכשיר -
+		// לא מחליף את המכשיר הקיים. ר' account_redeem_link_inner.
+		register_rest_route( self::NAMESPACE_, '/account/redeem-link', array(
+			'methods'             => 'POST',
+			'callback'            => array( $this, 'account_redeem_link' ),
+			'permission_callback' => array( $this, 'verify_nonce_if_present' ),
+			'args'                => array(
+				'token' => array( 'required' => true ),
+			),
+		) );
+
 		// §6.12 "מחיקת החשבון" - חלון ייעודי, לא "כתבו לנו" (ר' account_
 		// delete_inner להסדר המלא: ביטול מנוי בקארדקום קודם אם יש, ואם
 		// זה נכשל - לא ממשיכים למחיקה).
@@ -1313,11 +1334,18 @@ class DCard_REST_Controller {
 		// ר' ההערה למעלה - קרדיט אחד = סשן אחד, כבר נגבה (אם בכלל) על
 		// הקלף הראשון ב-session_card_selected_inner. אין עוד גביה כאן.
 
+		// §7.2ד "שינוי נושא באמצע דיאלוג": הקורא מציע קריאה חדשה במקום
+		// לענות, והפרונט מציג מתחת להודעה כפתור "שאלה חדשה". רק true
+		// מפורש, ורק כשהשיחה לא נסגרת ולא מבקשת קלף באותה תשובה.
+		$suggest_new_question = isset( $data['suggest_new_question'] ) && true === $data['suggest_new_question']
+			&& ! $data['end_session'] && 'request_card_draw' !== $data['next_action'];
+
 		return new WP_REST_Response( array(
-			'aiReply'      => $data['speak'],
-			'nextAction'   => $data['next_action'],
-			'showCardDraw' => ( 'request_card_draw' === $data['next_action'] ),
-			'endSession'   => (bool) $data['end_session'],
+			'aiReply'            => $data['speak'],
+			'nextAction'         => $data['next_action'],
+			'showCardDraw'       => ( 'request_card_draw' === $data['next_action'] ),
+			'endSession'         => (bool) $data['end_session'],
+			'suggestNewQuestion' => $suggest_new_question,
 		), 200 );
 	}
 
@@ -2444,9 +2472,33 @@ class DCard_REST_Controller {
 			'cancel_requested_at'  => $user['cancel_requested_at'],
 			'cancelled_at'         => $user['cancelled_at'],
 			'cancel_reason'        => $user['cancel_reason'],
+			// §6.11 "חידוש המנוי": can_self_renew - כפתור "חידוש המנוי";
+			// renew_manual - בוטל במצב ביניים (אין API/RecurringId), ולכן
+			// "לחידוש, כתבו לנו" במקום כפתור.
+			'can_self_renew'       => $this->can_self_renew( $user ),
+			'renew_manual'         => $this->is_cancelled_still_active( $user ) && ! $this->can_self_renew( $user ),
 			'transactions'         => $transactions,
 			'payment_pending'      => DCard_Users::is_payment_pending_fresh( $user ),
 		), 200 );
+	}
+
+	/** מנוי בתשלום שבוטל (או שהתבקש ביטולו) ועדיין לא הגיע לתאריך הסיום. */
+	private function is_cancelled_still_active( array $user ) {
+		if ( DCard_Plans::FREE === $user['current_plan'] || DCard_Plans::CANCELLED === $user['current_plan'] ) {
+			return false;
+		}
+		if ( empty( $user['cancelled_at'] ) && empty( $user['cancel_requested_at'] ) ) {
+			return false;
+		}
+		return ! empty( $user['plan_expires_at'] ) && strtotime( $user['plan_expires_at'] . ' UTC' ) > time();
+	}
+
+	/** אפשר לחדש לבד: הביטול נעשה בפועל בקארדקום, וה-API מוגדר. */
+	private function can_self_renew( array $user ) {
+		return $this->is_cancelled_still_active( $user )
+			&& ! empty( $user['cancelled_at'] )
+			&& ! empty( $user['cardcom_recurring_id'] )
+			&& DCARD_CARDCOM_API_URL && DCARD_CARDCOM_TERMINAL && DCARD_CARDCOM_API_USER;
 	}
 
 	// ---------------------------------------------------------------
@@ -2528,13 +2580,17 @@ class DCard_REST_Controller {
 		if ( ! $app_host || strtolower( $app_host ) !== strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) ) ) {
 			$app_url = home_url( '/' );
 		}
-		$renew_url = add_query_arg( 'kb', 'account', $app_url );
+		// קישור אישי (§6.11): טוקן חד-פעמי, תקף עד plan_expires_at, נשמר
+		// כ-hash. אם ההנפקה נכשלה - המייל מפנה לדף הבית בלבד (send_
+		// cancellation_customer_email), לעולם לא ל"אזור שלי" של הדפדפן.
+		$renew_token = DCard_Users::issue_renew_token( (int) $user['id'], $user['plan_expires_at'] );
+		$renew_url   = $renew_token ? add_query_arg( array( 'kb' => 'renew', 't' => $renew_token ), $app_url ) : '';
 
 		$api_configured = DCARD_CARDCOM_API_URL && DCARD_CARDCOM_TERMINAL && DCARD_CARDCOM_API_USER;
 		$recurring_id   = $user['cardcom_recurring_id'];
 
 		if ( $api_configured && $recurring_id ) {
-			$result = $this->cardcom_cancel_recurring_order( $recurring_id );
+			$result = $this->cardcom_set_recurring_active( $recurring_id, false );
 
 			if ( ! $result['success'] ) {
 				// תוספת (אושרה): לעולם לא לרשום UserName ללוג - רק
@@ -2593,6 +2649,110 @@ class DCard_REST_Controller {
 		DCard_Mailer::send_cancellation_customer_email( $user, $renew_url );
 
 		return new WP_REST_Response( array( 'success' => true, 'plan_expires_at' => $user['plan_expires_at'] ), 200 );
+	}
+
+	// ---------------------------------------------------------------
+	// POST /account/renew (§6.11 "חידוש המנוי")
+	// ---------------------------------------------------------------
+	public function account_renew( WP_REST_Request $request ) {
+		return $this->safely( 'account_renew', function () use ( $request ) {
+			return $this->account_renew_inner( $request );
+		} );
+	}
+
+	/**
+	 * רק כש-can_self_renew (בוטל בפועל בקארדקום, עדיין לפני התאריך, API
+	 * מוגדר). קריאה עם IsActive=true, ורק אחרי ResponseCode=0: מנקים את
+	 * הביטול, ושולחים מייל ללקוח ולמנהל. כישלון - כמו בביטול: מייל למנהל,
+	 * ולמשתמש שגיאה. אסור להציג "חודש" אם קארדקום לא אישרה.
+	 */
+	private function account_renew_inner( WP_REST_Request $request ) {
+		$device_token = $request->get_header( 'X-Dcard-Device-Token' );
+		$user         = $device_token ? DCard_Users::get_by_device_token( $device_token ) : null;
+
+		if ( ! $user ) {
+			return new WP_REST_Response( array( 'success' => false, 'error' => 'משתמש לא נמצא' ), 404 );
+		}
+
+		if ( ! $this->can_self_renew( $user ) ) {
+			return new WP_REST_Response( array( 'success' => false, 'error' => 'אין מנוי שאפשר לחדש כרגע' ), 400 );
+		}
+
+		$recurring_id = $user['cardcom_recurring_id'];
+		$result       = $this->cardcom_set_recurring_active( $recurring_id, true );
+
+		if ( ! $result['success'] ) {
+			DCard_Logger::error( 'POST /account/renew - Cardcom RecurringPayment reactivate - non-success response', array(
+				'user_id'       => (int) $user['id'],
+				'recurring_id'  => $recurring_id,
+				'response_code' => $result['response_code'],
+				'description'   => $result['description'],
+			) );
+
+			$admin_email = get_option( 'admin_email' );
+			if ( $admin_email ) {
+				$body = '<div dir="rtl" style="font-family: Arial, Helvetica, sans-serif; max-width: 600px; margin: 0 auto; color: #222;">'
+					. '<p>ניסיון חידוש מנוי אצל קארדקום עבור ' . esc_html( $user['name'] ? $user['name'] : '(ללא שם)' ) . ' (' . esc_html( $user['email'] ) . '), RecurringId: ' . esc_html( $recurring_id ) . ', החזיר ResponseCode שאינו 0.</p>'
+					. '<p style="line-height:1.8;">ResponseCode: ' . esc_html( $result['response_code'] ) . '<br />Description: ' . esc_html( $result['description'] ) . '</p>'
+					. '<p>המנוי אצלנו עדיין מסומן כמבוטל. יש לבדוק בדשבורד קארדקום, ואם הוראת הקבע פעילה שם - לחזור ללקוח/ה.</p>'
+					. '</div>';
+				wp_mail( $admin_email, 'הקורא בקלפים - לבדוק: חידוש מנוי נכשל בקארדקום', $body, array( 'Content-Type: text/html; charset=UTF-8' ) );
+			}
+
+			return new WP_REST_Response( array(
+				'success' => false,
+				'error'   => 'לא הצלחנו לחדש כרגע. אפשר לנסות שוב, או לכתוב לנו.',
+			), 502 );
+		}
+
+		if ( ! DCard_Users::confirm_renewal( (int) $user['id'] ) ) {
+			// קארדקום כבר חידשה - מבחינת החיוב זה הצליח. רק השמירה אצלנו
+			// נכשלה, אז מודיעים למנהל לנקות ידנית ולא מציגים שגיאה מטעה.
+			DCard_Logger::error( 'POST /account/renew - Cardcom reactivated but DB update failed', array( 'user_id' => (int) $user['id'] ) );
+		}
+
+		DCard_Mailer::send_renewal_customer_email( $user );
+		DCard_Mailer::send_renewal_admin_email( $user, $recurring_id );
+
+		return new WP_REST_Response( array( 'success' => true, 'plan_expires_at' => $user['plan_expires_at'] ), 200 );
+	}
+
+	// ---------------------------------------------------------------
+	// POST /account/redeem-link (§6.11 - הקישור האישי במייל הביטול)
+	// ---------------------------------------------------------------
+	public function account_redeem_link( WP_REST_Request $request ) {
+		return $this->safely( 'account_redeem_link', function () use ( $request ) {
+			return $this->account_redeem_link_inner( $request );
+		} );
+	}
+
+	/**
+	 * מזהה את המשתמש מהטוקן בלבד ושורף אותו (חד-פעמי). מוסיף מכשיר
+	 * (add_device_token) - לא מחליף את session_token, כך שהמכשיר הקיים של
+	 * המשתמש לא מתנתק. כל כישלון מחזיר אותה תשובה (invalid_link), בלי לגלות
+	 * אם הטוקן נוצל, פג או לא קיים.
+	 */
+	private function account_redeem_link_inner( WP_REST_Request $request ) {
+		$user = DCard_Users::consume_renew_token( (string) $request->get_param( 'token' ) );
+		if ( ! $user ) {
+			return new WP_REST_Response( array( 'success' => false, 'error' => 'invalid_link' ), 200 );
+		}
+
+		$device_token = DCard_Users::add_device_token( (int) $user['id'] );
+		if ( ! $device_token ) {
+			return new WP_REST_Response( array( 'success' => false, 'error' => 'invalid_link' ), 200 );
+		}
+
+		$response = new WP_REST_Response( array(
+			'success'     => true,
+			'user_id'     => (int) $user['id'],
+			'deviceToken' => $device_token,
+			'name'        => $user['name'],
+			'email'       => $user['email'],
+			'gender'      => $user['gender'],
+		), 200 );
+		$response->header( 'Cache-Control', 'no-store' );
+		return $response;
 	}
 
 	// ---------------------------------------------------------------
@@ -2711,6 +2871,14 @@ class DCard_REST_Controller {
 	 * TotalNumOfBills או שדות אחרים) כי קארדקום מעדכנת רק את מה שנשלח.
 	 */
 	private function cardcom_cancel_recurring_order( $recurring_id ) {
+		return $this->cardcom_set_recurring_active( $recurring_id, false );
+	}
+
+	/**
+	 * אותה קריאה לביטול (false) ולחידוש (true, §6.11 "חידוש המנוי") -
+	 * משתנה רק IsActive. אף פעם לא TotalNumOfBills (ר' §6.11).
+	 */
+	private function cardcom_set_recurring_active( $recurring_id, $active ) {
 		$response = wp_remote_post( DCARD_CARDCOM_API_URL, array(
 			'timeout' => 20,
 			'body'    => array(
@@ -2719,7 +2887,7 @@ class DCard_REST_Controller {
 				'codepage'                       => '65001',
 				'Operation'                      => 'Update',
 				'RecurringPayments.RecurringId'  => $recurring_id,
-				'RecurringPayments.IsActive'     => 'false',
+				'RecurringPayments.IsActive'     => $active ? 'true' : 'false',
 			),
 		) );
 

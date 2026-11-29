@@ -58,16 +58,58 @@ class DCard_Users {
 			payment_pending_at DATETIME NULL,
 			payment_pending_used TINYINT(1) NOT NULL DEFAULT 0,
 			session_token VARCHAR(64) NULL,
+			renew_token_hash CHAR(64) NULL,
+			renew_token_expires_at DATETIME NULL,
 			deleted_at DATETIME NULL,
 			created_at DATETIME NOT NULL,
 			updated_at DATETIME NOT NULL,
 			PRIMARY KEY  (id),
 			UNIQUE KEY email (email),
-			KEY session_token (session_token)
+			KEY session_token (session_token),
+			KEY renew_token_hash (renew_token_hash)
 		) {$charset_collate};";
 
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 		dbDelta( $sql );
+
+		self::create_device_tokens_table();
+	}
+
+	private static function device_tokens_table() {
+		global $wpdb;
+		return $wpdb->prefix . 'dcard_device_tokens';
+	}
+
+	/**
+	 * wp_dcard_device_tokens (1.9.0) - מכשירים *נוספים* של אותו משתמש, שנוספו
+	 * דרך קישור אישי במייל (§6.11 "חידוש המנוי"). session_token בטבלת
+	 * המשתמשים נשאר "המכשיר הראשי" - הרשמה עדיין מחליפה אותו (אנטי-שיתוף),
+	 * אבל לא נוגעת בשורות כאן, כך שלחיצה על הקישור לא מנתקת אף מכשיר.
+	 * הטוקן נשמר כ-hash בלבד. לכל משתמש לכל היותר MAX_EXTRA_DEVICES שורות
+	 * (הישנה ביותר נמחקת) - כדי שהקישור לא יהפוך לדרך לשתף חשבון.
+	 */
+	const MAX_EXTRA_DEVICES = 2;
+
+	public static function create_device_tokens_table() {
+		global $wpdb;
+		$charset_collate = $wpdb->get_charset_collate();
+		$sql = "CREATE TABLE " . self::device_tokens_table() . " (
+			id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+			user_id BIGINT UNSIGNED NOT NULL,
+			token_hash CHAR(64) NOT NULL,
+			created_at DATETIME NOT NULL,
+			PRIMARY KEY  (id),
+			UNIQUE KEY token_hash (token_hash),
+			KEY user_id (user_id)
+		) {$charset_collate};";
+
+		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+		dbDelta( $sql );
+	}
+
+	/** HMAC עם מלח האתר - לטוקנים שנשמרים רק כ-hash (מכשיר נוסף, קישור חידוש). */
+	private static function hash_token( $token ) {
+		return hash_hmac( 'sha256', (string) $token, wp_salt( 'auth' ) );
 	}
 
 	/**
@@ -269,6 +311,18 @@ class DCard_Users {
 
 		$row = $wpdb->get_row(
 			$wpdb->prepare( "SELECT * FROM " . self::table() . " WHERE session_token = %s", $device_token ),
+			ARRAY_A
+		);
+		if ( $row ) {
+			return $row;
+		}
+
+		// מכשיר נוסף (נכנס דרך קישור אישי) - ר' create_device_tokens_table.
+		$row = $wpdb->get_row(
+			$wpdb->prepare(
+				"SELECT u.* FROM " . self::table() . " u INNER JOIN " . self::device_tokens_table() . " d ON d.user_id = u.id WHERE d.token_hash = %s AND u.deleted_at IS NULL",
+				self::hash_token( $device_token )
+			),
 			ARRAY_A
 		);
 
@@ -596,6 +650,8 @@ class DCard_Users {
 		global $wpdb;
 		self::ensure_table_exists();
 
+		$wpdb->delete( self::device_tokens_table(), array( 'user_id' => $user_id ), array( '%d' ) );
+
 		return false !== $wpdb->update(
 			self::table(),
 			array(
@@ -604,12 +660,14 @@ class DCard_Users {
 				'gender'               => null,
 				'session_token'        => null,
 				'cardcom_recurring_id' => null,
+				'renew_token_hash'     => null,
+				'renew_token_expires_at' => null,
 				'deleted_at'           => current_time( 'mysql', true ),
 				'current_plan'         => DCard_Plans::CANCELLED,
 				'updated_at'           => current_time( 'mysql', true ),
 			),
 			array( 'id' => $user_id ),
-			array( '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s' ),
+			array( '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s' ),
 			array( '%d' )
 		);
 	}
@@ -821,9 +879,129 @@ class DCard_Users {
 			return false;
 		}
 		$user = self::get_by_id( $user_id );
-		if ( ! $user || empty( $user['session_token'] ) ) {
+		if ( ! $user ) {
 			return false;
 		}
-		return hash_equals( (string) $user['session_token'], (string) $device_token );
+		if ( ! empty( $user['session_token'] ) && hash_equals( (string) $user['session_token'], (string) $device_token ) ) {
+			return true;
+		}
+		// מכשיר נוסף (קישור אישי) - ר' create_device_tokens_table.
+		$by_extra = self::get_by_device_token( $device_token );
+		return $by_extra && (int) $by_extra['id'] === (int) $user_id;
+	}
+
+	/**
+	 * מוסיף מכשיר (לא מחליף את session_token) - לכניסה דרך קישור אישי.
+	 * שומר רק hash, ומשאיר לכל היותר MAX_EXTRA_DEVICES מכשירים נוספים.
+	 */
+	public static function add_device_token( $user_id ) {
+		global $wpdb;
+		$token = wp_generate_password( 48, false, false );
+
+		$inserted = $wpdb->insert(
+			self::device_tokens_table(),
+			array(
+				'user_id'    => $user_id,
+				'token_hash' => self::hash_token( $token ),
+				'created_at' => current_time( 'mysql', true ),
+			),
+			array( '%d', '%s', '%s' )
+		);
+		if ( ! $inserted ) {
+			DCard_Logger::error( 'add_device_token - insert failed', array( 'user_id' => (int) $user_id, 'db_error' => $wpdb->last_error ) );
+			return null;
+		}
+
+		$ids = $wpdb->get_col( $wpdb->prepare(
+			"SELECT id FROM " . self::device_tokens_table() . " WHERE user_id = %d ORDER BY id DESC",
+			$user_id
+		) );
+		$stale = array_slice( $ids, self::MAX_EXTRA_DEVICES );
+		foreach ( $stale as $id ) {
+			$wpdb->delete( self::device_tokens_table(), array( 'id' => (int) $id ), array( '%d' ) );
+		}
+
+		return $token;
+	}
+
+	// -----------------------------------------------------------------
+	// קישור אישי לחידוש המנוי (§6.11): טוקן חד-פעמי, תקף עד plan_expires_at,
+	// נשמר כ-hash. אחד לכל משתמש - ביטול נוסף מחליף אותו.
+	// -----------------------------------------------------------------
+
+	public static function issue_renew_token( $user_id, $expires_at ) {
+		global $wpdb;
+		self::ensure_table_exists();
+
+		if ( ! $expires_at ) {
+			return null;
+		}
+		$token = wp_generate_password( 48, false, false );
+
+		$updated = $wpdb->update(
+			self::table(),
+			array(
+				'renew_token_hash'       => self::hash_token( $token ),
+				'renew_token_expires_at' => $expires_at,
+			),
+			array( 'id' => $user_id ),
+			array( '%s', '%s' ),
+			array( '%d' )
+		);
+
+		return $updated ? $token : null;
+	}
+
+	/**
+	 * מחזיר את המשתמש ו"שורף" את הטוקן באותה פעולה (UPDATE מותנה ב-hash,
+	 * כך ששתי לחיצות במקביל לא יצליחו שתיהן). null לכל כישלון: לא קיים,
+	 * כבר נוצל, פג תוקף, או חשבון שנמחק.
+	 */
+	public static function consume_renew_token( $token ) {
+		global $wpdb;
+		self::ensure_table_exists();
+
+		if ( ! is_string( $token ) || strlen( $token ) < 20 || strlen( $token ) > 100 ) {
+			return null;
+		}
+		$hash = self::hash_token( $token );
+
+		$user = $wpdb->get_row(
+			$wpdb->prepare( "SELECT * FROM " . self::table() . " WHERE renew_token_hash = %s", $hash ),
+			ARRAY_A
+		);
+		if ( ! $user || $user['deleted_at'] ) {
+			return null;
+		}
+
+		$burned = $wpdb->query( $wpdb->prepare(
+			"UPDATE " . self::table() . " SET renew_token_hash = NULL, renew_token_expires_at = NULL WHERE id = %d AND renew_token_hash = %s",
+			$user['id'],
+			$hash
+		) );
+		if ( 1 !== (int) $burned ) {
+			return null;
+		}
+
+		if ( empty( $user['renew_token_expires_at'] ) || strtotime( $user['renew_token_expires_at'] . ' UTC' ) < time() ) {
+			return null;
+		}
+
+		return $user;
+	}
+
+	/**
+	 * §6.11 "חידוש המנוי" - רק אחרי שקארדקום הפעילה מחדש את הוראת הקבע.
+	 * מנקה את כל סימני הביטול ואת קישור החידוש.
+	 */
+	public static function confirm_renewal( $user_id ) {
+		global $wpdb;
+		self::ensure_table_exists();
+
+		return false !== $wpdb->query( $wpdb->prepare(
+			"UPDATE " . self::table() . " SET cancelled_at = NULL, cancel_reason = NULL, cancel_requested_at = NULL, renew_token_hash = NULL, renew_token_expires_at = NULL, updated_at = %s WHERE id = %d",
+			current_time( 'mysql', true ),
+			$user_id
+		) );
 	}
 }
