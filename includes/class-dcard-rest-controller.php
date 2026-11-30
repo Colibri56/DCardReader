@@ -1708,8 +1708,8 @@ class DCard_REST_Controller {
 		}
 		wp_mail(
 			$admin_email,
-			'הקורא בקלפים - התראת תשלום נדחתה (' . $reason . ')',
-			self::wrap_admin_alert_html( $message . "\n\n(התראה נוספת על אותה סיבה לא תישלח ב-10 הדקות הקרובות.)" ),
+			dcard_et( 'webhook_admin.rejected_subject', array( 'reason' => $reason ) ),
+			self::wrap_admin_alert_html( $message . "\n\n" . dcard_et( 'webhook_admin.rejected_throttle' ) ),
 			array( 'Content-Type: text/html; charset=UTF-8' )
 		);
 	}
@@ -1754,16 +1754,16 @@ class DCard_REST_Controller {
 
 			$admin_email = get_option( 'admin_email' );
 			if ( $admin_email ) {
-				$deal_label = $identifiers['deal_number'] ? $identifiers['deal_number'] : '(לא ידוע)';
+				$deal_label = $identifiers['deal_number'] ? $identifiers['deal_number'] : dcard_et( 'webhook_admin.unknown' );
 				wp_mail(
 					$admin_email,
-					'הקורא בקלפים - התראת תשלום נדחתה (invalid_secret)',
-					self::wrap_admin_alert_html(
-						"התקבל webhook מקארדקום עם secret לא תואם או חסר.\n\n"
-						. "מספר עסקה/RecurringId: {$deal_label}\nסוג רשומה: {$identifiers['record_type']}\n"
-						. "תאריך חשבונית: {$identifiers['invoice_date']}\nמייל (ממוסך): {$identifiers['email_masked']}\n\n"
-						. "אם זה חוזר על עצמו - יישלח עד מייל סיכום אחד נוסף בתוך 24 שעות, עם מספר הפעמים ורשימת העסקאות שנצברו."
-					),
+					dcard_et( 'webhook_admin.invalid_secret_subject' ),
+					self::wrap_admin_alert_html( dcard_et( 'webhook_admin.invalid_secret_body', array(
+						'deal'         => $deal_label,
+						'record_type'  => $identifiers['record_type'],
+						'invoice_date' => $identifiers['invoice_date'],
+						'email'        => $identifiers['email_masked'],
+					) ) ),
 					array( 'Content-Type: text/html; charset=UTF-8' )
 				);
 			}
@@ -1771,7 +1771,7 @@ class DCard_REST_Controller {
 
 		++$window['count'];
 		if ( count( $window['deals'] ) < 200 ) {
-			$window['deals'][] = $identifiers['deal_number'] ? $identifiers['deal_number'] : '(לא ידוע)';
+			$window['deals'][] = $identifiers['deal_number'] ? $identifiers['deal_number'] : dcard_et( 'webhook_admin.unknown' );
 		}
 
 		update_option( $option_name, $window, false );
@@ -1802,11 +1802,8 @@ class DCard_REST_Controller {
 				$deals_list = implode( ', ', $window['deals'] );
 				wp_mail(
 					$admin_email,
-					'הקורא בקלפים - סיכום יומי: תשלומים נדחו (invalid_secret)',
-					self::wrap_admin_alert_html(
-						"ב-24 השעות האחרונות נדחו {$window['count']} notification-ים מקארדקום עם secret לא תואם או חסר.\n\n"
-						. "מספרי עסקה/RecurringId: {$deals_list}"
-					),
+					dcard_et( 'webhook_admin.daily_subject' ),
+					self::wrap_admin_alert_html( dcard_et( 'webhook_admin.daily_body', array( 'count' => $window['count'], 'deals' => $deals_list ) ) ),
 					array( 'Content-Type: text/html; charset=UTF-8' )
 				);
 			}
@@ -1956,7 +1953,7 @@ class DCard_REST_Controller {
 		// תקלת הגדרה (לא "secret שגוי") - נדחה ונרשם כשגיאה, לא כאזהרה. ***
 		if ( ! defined( 'DCARD_WEBHOOK_SECRET' ) ) {
 			DCard_Logger::error( 'POST /webhook/ipn-update - DCARD_WEBHOOK_SECRET is not defined in wp-config.php, rejecting all webhook calls', array() );
-			self::notify_admin_of_webhook_rejection( 'missing_secret_constant', 'ה-webhook דוחה את כל הבקשות כי DCARD_WEBHOOK_SECRET לא מוגדר ב-wp-config.php.' );
+			self::notify_admin_of_webhook_rejection( 'missing_secret_constant', dcard_et( 'webhook_admin.missing_secret' ) );
 			return new WP_REST_Response( array( 'success' => false, 'error' => 'Unauthorized' ), 403 );
 		}
 
@@ -2139,13 +2136,12 @@ class DCard_REST_Controller {
 			// שמתעד את זה הוא לוג WooCommerce (לא נבדק באופן שוטף). אותו
 			// דפוס מדויק כמו DCard_Usage_Logs::maybe_send_monthly_budget_alert -
 			// wp_mail() פשוט ל-admin_email, בלי חסימה/טיפול אוטומטי.
-			self::notify_admin_of_webhook_rejection( 'user_not_found', sprintf(
-				"התקבל תשלום בקארדקום (מק\"ט %s, חשבונית %s, סכום %s ₪) שלא ניתן היה לשייך לאף משתמש - לא לפי ReturnValue ולא לפי אימייל.\n\nמייל מהחשבונית: %s\n\nיש לשייך ידנית: עמוד לקוחות (Settings > קורא בקלפים > לקוחות), או ליצור קשר עם הלקוח לפי המייל/הטלפון שבחשבונית בקארדקום.",
-				$product_id,
-				$unmatched_invoice,
-				$unmatched_amount,
-				$email_from_ipn ? $email_from_ipn : '(לא התקבל)'
-			) );
+			self::notify_admin_of_webhook_rejection( 'user_not_found', dcard_et( 'webhook_admin.user_not_found', array(
+				'product' => $product_id,
+				'invoice' => $unmatched_invoice,
+				'amount'  => $unmatched_amount,
+				'email'   => $email_from_ipn ? $email_from_ipn : dcard_et( 'webhook_admin.not_received' ),
+			) ) );
 
 			return new WP_REST_Response( array( 'success' => false, 'error' => 'משתמש לא נמצא (ReturnValue ואימייל לא תואמים)' ), 404 );
 		}
@@ -2158,7 +2154,7 @@ class DCard_REST_Controller {
 
 		if ( ! $cardcom_transaction_id ) {
 			DCard_Logger::warning( 'POST /webhook/ipn-update - missing ExtReadInvoiceHead_InvoiceNumber (dedup key)', array() );
-			self::notify_admin_of_webhook_rejection( 'invoice_number_missing', 'התקבל webhook מקארדקום בלי ExtReadInvoiceHead_InvoiceNumber (מק"ט החשבונית) - לא ניתן לרשום את העסקה.' );
+			self::notify_admin_of_webhook_rejection( 'invoice_number_missing', dcard_et( 'webhook_admin.invoice_missing' ) );
 			return new WP_REST_Response( array( 'success' => false, 'error' => 'InvoiceNumber חסר' ), 400 );
 		}
 
@@ -2188,17 +2184,14 @@ class DCard_REST_Controller {
 			if ( $admin_email ) {
 				wp_mail(
 					$admin_email,
-					'הקורא בקלפים - אי-התאמה בין הסכום שחויב למחיר המוגדר',
-					self::wrap_admin_alert_html( sprintf(
-						"התקבל תשלום בקארדקום שסכומו לא תואם למחיר המוגדר בדף המכסות.\n\n"
-						. "חשבונית: %s\nמק\"ט: %s\nמסלול: %s\nסכום שחויב: %s ₪\nמחיר מוגדר: %s ₪\n\n"
-						. "כדאי לבדוק: האם המחיר בדף המכסות לא עודכן, או שהמוצר/המחיר בקארדקום עצמו לא תואם למה שמוגדר אצלנו.",
-						$cardcom_transaction_id,
-						$product_id,
-						$plan_id,
-						$amount,
-						$expected_price
-					) ),
+					dcard_et( 'webhook_admin.amount_subject' ),
+					self::wrap_admin_alert_html( dcard_et( 'webhook_admin.amount_body', array(
+						'invoice' => $cardcom_transaction_id,
+						'product' => $product_id,
+						'plan'    => $plan_id,
+						'amount'  => $amount,
+						'price'   => $expected_price,
+					) ) ),
 					array( 'Content-Type: text/html; charset=UTF-8' )
 				);
 			}
@@ -2225,12 +2218,11 @@ class DCard_REST_Controller {
 		}
 
 		if ( null === $transaction_result ) {
-			self::notify_admin_of_webhook_rejection( 'transaction_save_failed', sprintf(
-				"קארדקום אישרה תשלום (חשבונית %s, מק\"ט %s, סכום %s ₪) אבל שמירת העסקה בטבלה נכשלה (שגיאת DB) - המסלול/קרדיטים לא עודכנו. יש לבדוק את הלוג ולעדכן ידנית אם צריך (עמוד לקוחות > עדכון מסלול ידני).",
-				$cardcom_transaction_id,
-				$product_id,
-				$amount
-			) );
+			self::notify_admin_of_webhook_rejection( 'transaction_save_failed', dcard_et( 'webhook_admin.save_failed', array(
+				'invoice' => $cardcom_transaction_id,
+				'product' => $product_id,
+				'amount'  => $amount,
+			) ) );
 			return new WP_REST_Response( array( 'success' => false, 'error' => 'שגיאה בשמירת העסקה' ), 500 );
 		}
 
@@ -2254,12 +2246,11 @@ class DCard_REST_Controller {
 				'cardcom_transaction_id' => $cardcom_transaction_id,
 			) );
 
-			self::notify_admin_of_webhook_rejection( 'plan_update_failed', sprintf(
-				"התקבל תשלום בקארדקום (חשבונית %s, משתמש #%d, מסלול %s) אבל עדכון המסלול בבסיס הנתונים נכשל (ר' הלוג לפרטים).\n\nיש לתקן ידנית: עמוד לקוחות (Settings > קורא בקלפים > לקוחות) > \"עדכון מסלול ידני\" למשתמש הזה.",
-				$cardcom_transaction_id,
-				$user['id'],
-				$plan_id
-			) );
+			self::notify_admin_of_webhook_rejection( 'plan_update_failed', dcard_et( 'webhook_admin.plan_update_failed', array(
+				'invoice' => $cardcom_transaction_id,
+				'user_id' => (int) $user['id'],
+				'plan'    => $plan_id,
+			) ) );
 
 			return new WP_REST_Response( array( 'success' => false, 'error' => 'עדכון מסלול נכשל' ), 500 );
 		}
@@ -2613,12 +2604,14 @@ class DCard_REST_Controller {
 				// מוצג "בוטל" (אסור להציג זאת בלי אישור), עד שיוחלט אחרת.
 				$admin_email = get_option( 'admin_email' );
 				if ( $admin_email ) {
-					$body = '<div dir="rtl" style="font-family: Arial, Helvetica, sans-serif; max-width: 600px; margin: 0 auto; color: #222;">'
-						. '<p>ניסיון ביטול אצל קארדקום עבור המשתמש ' . esc_html( $user['name'] ? $user['name'] : '(ללא שם)' ) . ' (' . esc_html( $user['email'] ) . '), RecurringId: ' . esc_html( $recurring_id ) . ', החזיר ResponseCode שאינו 0.</p>'
-						. '<p style="line-height:1.8;">ResponseCode: ' . esc_html( $result['response_code'] ) . '<br />Description: ' . esc_html( $result['description'] ) . '</p>'
-						. '<p>יכול להיות כישלון אמיתי, או שהוראת הקבע כבר לא פעילה/כבר בוטלה אצל קארדקום (ואז הביטול בעצם הושלם) - יש לבדוק בדשבורד קארדקום ולהחליט. אם ההוראה כבר לא פעילה שם, אפשר לסמן ידנית את הביטול אצלנו.</p>'
-						. '</div>';
-					wp_mail( $admin_email, 'הקורא בקלפים - לבדוק: תשובה לא-0 מקארדקום לביטול מנוי', $body, array( 'Content-Type: text/html; charset=UTF-8' ) );
+					$body = self::wrap_admin_alert_html( dcard_et( 'cancel_failed_admin.body', array(
+						'name'        => $user['name'] ? $user['name'] : dcard_et( 'common.no_name' ),
+						'email'       => $user['email'],
+						'id'          => $recurring_id,
+						'code'        => $result['response_code'],
+						'description' => $result['description'],
+					) ) );
+					wp_mail( $admin_email, dcard_et( 'cancel_failed_admin.subject' ), $body, array( 'Content-Type: text/html; charset=UTF-8' ) );
 				}
 
 				return new WP_REST_Response( array(
@@ -2691,12 +2684,14 @@ class DCard_REST_Controller {
 
 			$admin_email = get_option( 'admin_email' );
 			if ( $admin_email ) {
-				$body = '<div dir="rtl" style="font-family: Arial, Helvetica, sans-serif; max-width: 600px; margin: 0 auto; color: #222;">'
-					. '<p>ניסיון חידוש מנוי אצל קארדקום עבור ' . esc_html( $user['name'] ? $user['name'] : '(ללא שם)' ) . ' (' . esc_html( $user['email'] ) . '), RecurringId: ' . esc_html( $recurring_id ) . ', החזיר ResponseCode שאינו 0.</p>'
-					. '<p style="line-height:1.8;">ResponseCode: ' . esc_html( $result['response_code'] ) . '<br />Description: ' . esc_html( $result['description'] ) . '</p>'
-					. '<p>המנוי אצלנו עדיין מסומן כמבוטל. יש לבדוק בדשבורד קארדקום, ואם הוראת הקבע פעילה שם - לחזור ללקוח/ה.</p>'
-					. '</div>';
-				wp_mail( $admin_email, 'הקורא בקלפים - לבדוק: חידוש מנוי נכשל בקארדקום', $body, array( 'Content-Type: text/html; charset=UTF-8' ) );
+				$body = self::wrap_admin_alert_html( dcard_et( 'renew_failed_admin.body', array(
+					'name'        => $user['name'] ? $user['name'] : dcard_et( 'common.no_name' ),
+					'email'       => $user['email'],
+					'id'          => $recurring_id,
+					'code'        => $result['response_code'],
+					'description' => $result['description'],
+				) ) );
+				wp_mail( $admin_email, dcard_et( 'renew_failed_admin.subject' ), $body, array( 'Content-Type: text/html; charset=UTF-8' ) );
 			}
 
 			return new WP_REST_Response( array(
@@ -2821,16 +2816,13 @@ class DCard_REST_Controller {
 				if ( $admin_email ) {
 					wp_mail(
 						$admin_email,
-						'הקורא בקלפים - לבדוק: ביטול מנוי נכשל בעת מחיקת חשבון',
-						self::wrap_admin_alert_html( sprintf(
-							"המשתמש ביקש למחוק את החשבון, אבל ביטול המנוי בקארדקום החזיר ResponseCode שאינו 0 - לכן החשבון *לא* נמחק.\n\n"
-							. "מייל: %s\nRecurringId: %s\nResponseCode: %s\nDescription: %s\n\n"
-							. "יש לבדוק בדשבורד קארדקום ולהחליט (אותו עקרון כמו ב-account/cancel) - אם ההוראה כבר לא פעילה שם, אפשר לבטל ולמחוק ידנית.",
-							$user['email'],
-							$recurring_id,
-							$result['response_code'],
-							$result['description']
-						) ),
+						dcard_et( 'delete_failed_admin.subject' ),
+						self::wrap_admin_alert_html( dcard_et( 'delete_failed_admin.body', array(
+							'email'       => $user['email'],
+							'id'          => $recurring_id,
+							'code'        => $result['response_code'],
+							'description' => $result['description'],
+						) ) ),
 						array( 'Content-Type: text/html; charset=UTF-8' )
 					);
 				}
@@ -2977,15 +2969,13 @@ class DCard_REST_Controller {
 		if ( $admin_email ) {
 			wp_mail(
 				$admin_email,
-				'הקורא בקלפים - בקשה לתיקון כתובת מייל (משתמש ששילם בעבר)',
-				self::wrap_admin_alert_html( sprintf(
-					"המשתמש ביקש לתקן את כתובת המייל שלו. צריך לעדכן ידנית גם בקארדקום (הוא כבר שילם בעבר, לכן לא עודכן אוטומטית).\n\n"
-					. "שם: %s\nמזהה: %d\nכתובת ישנה: %s\nכתובת חדשה מבוקשת: %s",
-					$user['name'] ? $user['name'] : '(ללא שם)',
-					(int) $user['id'],
-					$user['email'],
-					$new_email
-				) ),
+				dcard_et( 'fix_email_admin.subject' ),
+				self::wrap_admin_alert_html( dcard_et( 'fix_email_admin.body', array(
+					'name'      => $user['name'] ? $user['name'] : dcard_et( 'common.no_name' ),
+					'id'        => (int) $user['id'],
+					'old_email' => $user['email'],
+					'new_email' => $new_email,
+				) ) ),
 				array( 'Content-Type: text/html; charset=UTF-8' )
 			);
 		}
@@ -3025,14 +3015,12 @@ class DCard_REST_Controller {
 		if ( $admin_email ) {
 			wp_mail(
 				$admin_email,
-				'הקורא בקלפים - תשלום לא התעדכן אחרי 5 דקות',
-				self::wrap_admin_alert_html( sprintf(
-					"המשתמש חזר מתשלום בקארדקום, אבל המסלול שלו עדיין לא התעדכן אחרי 5 דקות המתנה ברקע. כדאי לבדוק את ה-IPN/הלוג של קארדקום למשתמש הזה. בינתיים המשתמש לא נחסם - יש לו מעבר חד-פעמי לשיחה אחת (ר' DCard_Users::has_credits_or_pending_pass).\n\n"
-					. "שם: %s\nמייל: %s\nמזהה: %d",
-					$user['name'] ? $user['name'] : '(ללא שם)',
-					$user['email'],
-					(int) $user['id']
-				) ),
+				dcard_et( 'payment_delay_admin.subject' ),
+				self::wrap_admin_alert_html( dcard_et( 'payment_delay_admin.body', array(
+					'name'  => $user['name'] ? $user['name'] : dcard_et( 'common.no_name' ),
+					'email' => $user['email'],
+					'id'    => (int) $user['id'],
+				) ) ),
 				array( 'Content-Type: text/html; charset=UTF-8' )
 			);
 		}

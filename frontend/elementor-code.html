@@ -1178,7 +1178,7 @@
     /* עדכון §6.11: "ריחוף על הכפתור המשני לא ממלא אותו: רק רקע --blush,
        הטקסט והמסגרת נשארים בורדו" - מנטרל את ריחוף btn-outline הגלובלי
        של התבנית (שכנראה ממלא ברקע בורדו מלא, הופך את הטקסט ללבן). */
-    #kb-cancel-modal .btn-outline:hover, #kb-renew-modal .btn-outline:hover, #kb-account-renew-btn:hover {
+    #kb-cancel-modal .btn-outline:hover, #kb-renew-modal .btn-outline:hover {
         background: var(--blush) !important; color: var(--bordeaux) !important; border-color: var(--bordeaux) !important;
     }
     /* §6.12 כפתור "מחיקת החשבון": ריחוף/פוקוס - רקע --error וטקסט לבן
@@ -1545,22 +1545,22 @@
                 </div>
             </div>
             <div class="kb-landing-copy">
-                <h1 class="kb-landing-title">שאלה אחת, תמונה אחת, והתשובה המפתיעה</h1>
-                <p class="kb-landing-text">הקורא בקלפים הוא מלווה חכם שעוזר לך לחשוב על מה שמעסיק אותך. תמונה שנשלפת באקראי פותחת שיחה, והאינטואיציה שלך עושה את השאר.</p>
+                <h1 class="kb-landing-title" data-kb-text="landing.title"></h1>
+                <p class="kb-landing-text" data-kb-text="landing.text"></p>
                 <hr class="kb-landing-divider">
-                <h2 class="kb-landing-subtitle">איך זה עובד</h2>
+                <h2 class="kb-landing-subtitle" data-kb-text="landing.howTitle"></h2>
                 <ol class="kb-landing-steps">
-                    <li><span class="kb-step-num">1</span><div><strong>כותבים שאלה.</strong> על משהו שמעסיק אותך עכשיו: עבודה, קשרים, החלטה, הרגל.</div></li>
-                    <li><span class="kb-step-num">2</span><div><strong>שולפים קלף.</strong> הקלפים מתערבבים, ואתם בוחרים קלף אקראי.</div></li>
-                    <li><span class="kb-step-num">3</span><div><strong>קבלת תשובה.</strong> הקורא בקלפים מכוון אתכם לתשובה המדויקת עבורכם.</div></li>
+                    <li><span class="kb-step-num">1</span><div data-kb-html="landing.step1"></div></li>
+                    <li><span class="kb-step-num">2</span><div data-kb-html="landing.step2"></div></li>
+                    <li><span class="kb-step-num">3</span><div data-kb-html="landing.step3"></div></li>
                 </ol>
                 <!-- עדכון §6.1 (19.11): "מיקום הכפתור: אחרי שלושת שלבי 'איך
                      זה עובד', ולפני שורת ההסתייגות" - הועבר לכאן (היה לפני
                      "איך זה עובד"). רוחב מלא בטלפון - ר' .kb-landing-start
                      ב-CSS. -->
-                <button type="button" class="btn-main kb-btn--large kb-landing-start" id="kb-landing-start">בואו נתחיל</button>
+                <button type="button" class="btn-main kb-btn--large kb-landing-start" id="kb-landing-start" data-kb-text="landing.start"></button>
                 <div class="kb-landing-hint"> </div>
-                <p class="kb-landing-footnote">הקורא בקלפים הוא כלי להשראה ולהתבוננות, ואינו תחליף לייעוץ פסיכולוגי, רפואי, משפטי או מקצועי. <a href="#">מדיניות פרטיות</a></p>
+                <p class="kb-landing-footnote" data-kb-html="landing.footnote"></p>
             </div>
         </div>
     </div>
@@ -1580,9 +1580,9 @@
                 <rect x="14" y="3" width="12" height="18" rx="2"/>
                 <circle cx="20" cy="12" r="1.6" fill="#7D2E46" stroke="none"/>
             </svg>
-            <span>הקורא בקלפים</span>
+            <span data-kb-text="header.appName"></span>
         </div>
-        <button type="button" class="kb-header-menu-btn" id="kb-header-menu-btn" aria-label="תפריט">&#9776;</button>
+        <button type="button" class="kb-header-menu-btn" id="kb-header-menu-btn" data-kb-aria-label="header.menuAria">&#9776;</button>
     </header>
 
     <!-- מסך הבית (סעיף 6.3) - שתי עמודות ממחשב ≥1024px: מימין הברכה/כותרת/
@@ -1601,15 +1601,15 @@
                 <!-- ברכה, כותרת ופסקה - הטקסט הסופי (userName/userGender) מתעדכן
                      ב-JS (ר' kbUpdateHomeTexts). -->
                 <div class="kb-home-greeting" id="kb-home-greeting"></div>
-                <h1 class="kb-home-title">מה מעסיק אותך היום?</h1>
+                <h1 class="kb-home-title" data-kb-text="home.title"></h1>
                 <p class="kb-home-paragraph" id="kb-home-paragraph"></p>
             </div>
 
             <!-- בלוק 1: תיבת טקסט לשאלה -->
             <div class="question-block" id="block-1">
-                <label class="kb-field-label" for="user-question">השאלה שלך</label>
-                <textarea id="user-question" rows="3" placeholder="למשל: איך לבנות לעצמי תוכנית אימונים שאוכל להתמיד בה?" aria-describedby="question-field-error"></textarea>
-                <button type="button" class="btn-mic" id="btn-mic" title="הכתבה קולית" aria-label="הכתבה קולית" style="display:none;">
+                <label class="kb-field-label" for="user-question" data-kb-text="home.questionLabel"></label>
+                <textarea id="user-question" rows="3" data-kb-placeholder="home.questionPlaceholder" aria-describedby="question-field-error"></textarea>
+                <button type="button" class="btn-mic" id="btn-mic" data-kb-title="common.voiceInput" data-kb-aria-label="common.voiceInput" style="display:none;">
                     <svg class="kb-icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                         <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
                         <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
@@ -1626,8 +1626,8 @@
                  שהקופה (block-2) בכלל נחשפת - ר' ה-JS. נעלם ביחד עם kb-home-intro
                  ברגע שהשאלה ננעלת. -->
             <div class="path-choice-block" id="block-path-choice">
-                <button class="btn-main" id="btn-path-chat">דיאלוג מכוון<span class="kb-btn-sub">שיחה מעמיקה, צעד אחר צעד, עד שמגיעים לתובנה</span></button>
-                <button class="btn-outline" id="btn-path-message">קבלת מסר אישי<span class="kb-btn-sub">מסר אחד קצר על השאלה והתמונה</span></button>
+                <button class="btn-main" id="btn-path-chat" data-kb-html="home.pathChat"></button>
+                <button class="btn-outline" id="btn-path-message" data-kb-html="home.pathMessage"></button>
             </div>
         </div>
 
@@ -1670,7 +1670,7 @@
                  עד 3 שורות, והקשה עליה פותחת/סוגרת (סעיף 6.4). -->
             <div id="kb-reading-side-question">
                 <div id="kb-question-display" class="kb-question-clamped">
-                    <div class="kb-field-label">השאלה שלך</div>
+                    <div class="kb-field-label" data-kb-text="reading.questionLabel"></div>
                     <p class="kb-question-text" id="kb-question-text"></p>
                 </div>
             </div>
@@ -1683,22 +1683,22 @@
                  ב-JS בין מסכים. מוצג רק אחרי תשובה ראשונה בשיחה
                  (chatModeActive) ונעלם לגמרי אחרי הקלף השלישי - ר' JS. -->
             <div class="cards-block" id="block-3">
-                <div class="kb-field-label">הקלפים שלך</div>
+                <div class="kb-field-label" data-kb-text="reading.cardsLabel"></div>
                 <div id="cards-container" class="kb-card-row"></div>
-                <button type="button" class="kb-link-extra-card" id="btn-extra-card" style="display:none;">צריך עוד קלף?</button>
+                <button type="button" class="kb-link-extra-card" id="btn-extra-card" style="display:none;" data-kb-text="reading.extraCard"></button>
             </div>
 
             <!-- בלוק 5: שורת הפעולות (סעיף 6.5/6.6) - קבועה בתחתית עמודת הצד
                  במחשב; עוברת לסוף השיחה הנגללת בטלפון (kbPlaceActionsBlock, JS). -->
             <div class="actions-block" id="block-5">
                 <div class="kb-actions-group">
-                    <button type="button" class="kb-btn kb-btn--emphasis btn-new-question" onclick="window.dcardStartNewReading()">שאלה חדשה</button>
-                    <button type="button" class="kb-btn kb-btn--secondary btn-email-chat">שליחת השיחה במייל</button>
-                    <button type="button" class="kb-btn kb-btn--secondary btn-end-session">סיום השיחה</button>
+                    <button type="button" class="kb-btn kb-btn--emphasis btn-new-question" onclick="window.dcardStartNewReading()" data-kb-text="reading.newQuestion"></button>
+                    <button type="button" class="kb-btn kb-btn--secondary btn-email-chat" data-kb-text="reading.emailChat"></button>
+                    <button type="button" class="kb-btn kb-btn--secondary btn-end-session" data-kb-text="reading.endSession"></button>
                 </div>
                 <button type="button" class="kb-btn kb-btn--link" id="btn-open-feedback">
                     <svg class="kb-icon kb-icon--sm" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>
-                    לתת משוב
+                    <span data-kb-text="reading.feedback"></span>
                 </button>
             </div>
         </div>
@@ -1716,9 +1716,9 @@
                  kb-extra-draw-overlay (סעיף 6.5: "נפתחת כשכבה על כל המסך") -
                  ר' kbShowStage/kbHideStage. -->
             <div class="deck-block" id="block-2">
-                <div class="kb-stage" id="kb-stage" aria-label="חפיסת הקלפים"></div>
+                <div class="kb-stage" id="kb-stage" data-kb-aria-label="deck.stageAria"></div>
                 <div id="kb-stage-status" class="kb-stage-status" aria-live="polite"></div>
-                <button class="btn-main" id="btn-deck-action">שליפת קלף</button>
+                <button class="btn-main" id="btn-deck-action" data-kb-text="deck.draw"></button>
             </div>
 
             <!-- בלוק 4: דיאלוג עם ה-AI -->
@@ -1726,20 +1726,20 @@
                 <div class="chat-history" id="chat-history">
                 </div>
                 <div class="chat-input-area">
-                    <label class="kb-field-label kb-reply-label" for="ai-reply-input">התשובה שלך</label>
+                    <label class="kb-field-label kb-reply-label" for="ai-reply-input" data-kb-text="reading.replyLabel"></label>
                     <!-- סעיף 3.2: מיקרופון וכפתור שליחה בתוך התיבה עצמה, לא בשורה
                          נפרדת לצידה - kb-reply-box הוא הקונטיינר היחסי שמחזיק את
                          שניהם ממוקמים absolute בפינה (ר' CSS). -->
                     <div class="kb-reply-box">
-                        <textarea id="ai-reply-input" rows="4" placeholder="כתבו כאן את מה שעולה לכם בעקבות הקלף, או שאלו שאלת המשך..."></textarea>
-                        <button type="button" class="btn-mic" id="btn-mic-chat" title="הכתבה קולית" aria-label="הכתבה קולית" style="display:none;">
+                        <textarea id="ai-reply-input" rows="4" data-kb-placeholder="reading.replyPlaceholder"></textarea>
+                        <button type="button" class="btn-mic" id="btn-mic-chat" data-kb-title="common.voiceInput" data-kb-aria-label="common.voiceInput" style="display:none;">
                             <svg class="kb-icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                                 <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
                                 <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
                             </svg>
                             <span class="mic-wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
                         </button>
-                        <button type="button" class="btn-send" aria-label="שליחה">
+                        <button type="button" class="btn-send" data-kb-aria-label="common.send">
                             <svg class="kb-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
                         </button>
                     </div>
@@ -1753,14 +1753,14 @@
          אותו למקומו המקורי ב-kb-reading-main כשהקלף נחשף או שנסגר ב-×
          (ר' kbShowStage/kbHideStage/kbExtraDrawClose). -->
     <div id="kb-extra-draw-overlay" class="kb-overlay-scrim" hidden>
-        <button type="button" class="kb-overlay-close" id="kb-extra-draw-close" aria-label="סגירה">&times;</button>
+        <button type="button" class="kb-overlay-close" id="kb-extra-draw-close" data-kb-aria-label="overlays.closeAria">&times;</button>
     </div>
 
     <!-- לייטבוקס לתמונה הממוזערת של קלף בטלפון (סעיף 6.5: "הקשה על תמונה
          ממוזערת פותחת את הקלף בגדול... סגירה בהקשה או ב-×"). -->
     <div id="kb-card-lightbox" hidden>
-        <button type="button" class="kb-lightbox-close" id="kb-lightbox-close" aria-label="סגירה">&times;</button>
-        <img id="kb-lightbox-img" alt="קלף בגדול" />
+        <button type="button" class="kb-lightbox-close" id="kb-lightbox-close" data-kb-aria-label="overlays.closeAria">&times;</button>
+        <img id="kb-lightbox-img" data-kb-alt="deck.lightboxAlt" />
     </div>
 
     </div> <!-- /kb-main-content -->
@@ -1780,20 +1780,20 @@
                     <circle cx="20" cy="12" r="1.6" fill="#7D2E46" stroke="none"/>
                 </svg>
             </div>
-            <h2 class="kb-modal-title" id="kb-onboarding-title" style="text-align:center;">נעים להכיר</h2>
-            <p class="kb-modal-text" style="text-align:center;">כדי שנוכל לפנות אליכם בצורה אישית, רשמו את שמכם וסמנו איך לפנות אליכם.</p>
-            <label class="kb-field-label" for="kb-onboarding-name">שם</label>
+            <h2 class="kb-modal-title" id="kb-onboarding-title" style="text-align:center;" data-kb-text="onboarding.title"></h2>
+            <p class="kb-modal-text" style="text-align:center;" data-kb-text="onboarding.text"></p>
+            <label class="kb-field-label" for="kb-onboarding-name" data-kb-text="common.nameLabel"></label>
             <textarea id="kb-onboarding-name" class="kb-field" rows="1" style="width:100%;padding:12px 14px;margin-bottom:16px;"></textarea>
-            <div class="kb-field-label">איך לפנות אליך?</div>
-            <div class="kb-gender-radio-group" role="radiogroup" aria-label="לשון פנייה">
-                <label class="kb-gender-radio"><input type="radio" name="kb-onboarding-gender" id="kb-gender-male" value="male">בלשון זכר</label>
-                <label class="kb-gender-radio"><input type="radio" name="kb-onboarding-gender" id="kb-gender-female" value="female">בלשון נקבה</label>
+            <div class="kb-field-label" data-kb-text="common.howToAddress"></div>
+            <div class="kb-gender-radio-group" role="radiogroup" data-kb-aria-label="common.genderGroupAria">
+                <label class="kb-gender-radio"><input type="radio" name="kb-onboarding-gender" id="kb-gender-male" value="male"><span data-kb-text="common.genderMale"></span></label>
+                <label class="kb-gender-radio"><input type="radio" name="kb-onboarding-gender" id="kb-gender-female" value="female"><span data-kb-text="common.genderFemale"></span></label>
             </div>
             <div id="kb-onboarding-error" style="display:none;color:#c0392b;font-size:13px;margin:-8px 0 16px;"></div>
             <div class="kb-modal-actions">
-                <button type="button" class="btn-main kb-btn--large" id="kb-onboarding-submit">בואו נתחיל</button>
+                <button type="button" class="btn-main kb-btn--large" id="kb-onboarding-submit" data-kb-text="onboarding.submit"></button>
             </div>
-            <p class="kb-modal-text" style="text-align:center;margin-top:16px;margin-bottom:0;">הפרטים נשמרים רק כדי להתאים את השיחה. <a href="#">מדיניות פרטיות</a></p>
+            <p class="kb-modal-text" style="text-align:center;margin-top:16px;margin-bottom:0;" data-kb-html="onboarding.privacy"></p>
         </div>
     </div>
 
@@ -1806,26 +1806,26 @@
             <div class="kb-modal-handle"></div>
             <div id="kb-register-form-state">
                 <h2 class="kb-modal-title" id="kb-register-title" style="text-align:center;"></h2>
-                <p class="kb-modal-text" style="text-align:right;">אני ממש אוהב את השיחות שלנו, ואני יודע שהן עוזרות <strong>לקבל תשובות ולהתקדם. </strong>אני מזמין אותך להמשיך ולהשתמש באפליקציה ורק למלא את הפרטים שלך, לצורכי בקרה ושיפור השירות.</p>
-                <label class="kb-field-label" for="kb-register-name">שם</label>
+                <p class="kb-modal-text" style="text-align:right;" data-kb-html="register.text"></p>
+                <label class="kb-field-label" for="kb-register-name" data-kb-text="common.nameLabel"></label>
                 <input type="text" id="kb-register-name" class="kb-field" style="width:100%;box-sizing:border-box;padding:12px 14px;" />
-                <div class="kb-field-error" id="kb-register-name-error" style="display:none;" role="alert">השם יכול לכלול רק אותיות, רווחים, מקפים וגרש.</div>
-                <label class="kb-field-label" for="kb-register-email" style="margin-top:12px;">כתובת מייל</label>
+                <div class="kb-field-error" id="kb-register-name-error" style="display:none;" role="alert" data-kb-text="common.nameError"></div>
+                <label class="kb-field-label" for="kb-register-email" style="margin-top:12px;" data-kb-text="common.emailLabel"></label>
                 <input type="email" id="kb-register-email" class="kb-field" dir="ltr" autocomplete="email" style="width:100%;box-sizing:border-box;text-align:right;padding:12px 14px;" />
-                <div class="kb-field-error" id="kb-register-email-error" style="display:none;" role="alert">הכתובת לא נראית תקינה. כדאי לבדוק שוב.</div>
-                <p class="kb-modal-text" style="margin-top:10px;">המייל משמש רק לשמירת השימושים שלך. לא נשלח לך דיוור שיווקי.</p>
+                <div class="kb-field-error" id="kb-register-email-error" style="display:none;" role="alert" data-kb-text="common.invalidEmail"></div>
+                <p class="kb-modal-text" style="margin-top:10px;" data-kb-text="register.emailNote"></p>
                 <div class="kb-alert-banner" id="kb-register-send-error" style="display:none;"></div>
                 <div class="kb-modal-actions">
-                    <button type="button" class="btn-main" id="kb-register-submit">אשמח להמשיך</button>
-                    <button type="button" class="kb-btn kb-btn--quiet" id="kb-register-cancel" style="align-self:center;">לא עכשיו</button>
+                    <button type="button" class="btn-main" id="kb-register-submit" data-kb-text="register.submit"></button>
+                    <button type="button" class="kb-btn kb-btn--quiet" id="kb-register-cancel" style="align-self:center;" data-kb-text="register.notNow"></button>
                 </div>
-                <p class="kb-modal-text" style="text-align:center;margin-top:16px;margin-bottom:0;font-size:13px;"><span id="kb-register-terms-lead">בהמשך אתה מאשר</span> את <a href="#">תנאי השימוש</a> ואת <a href="#">מדיניות הפרטיות</a>.</p>
+                <p class="kb-modal-text" style="text-align:center;margin-top:16px;margin-bottom:0;font-size:13px;"><span id="kb-register-terms-lead"></span> <span data-kb-html="register.terms"></span></p>
             </div>
             <div id="kb-register-success-state" style="display:none;text-align:center;">
                 <div class="kb-onboarding-icon kb-success-icon">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
                 </div>
-                <h2 class="kb-modal-title">נרשמת, אפשר להמשיך</h2>
+                <h2 class="kb-modal-title" data-kb-text="register.successTitle"></h2>
             </div>
         </div>
     </div>
@@ -1836,34 +1836,33 @@
     <div id="kb-payment-modal" class="kb-modal-scrim" hidden>
         <div class="kb-modal" role="dialog" aria-modal="true" aria-labelledby="kb-payment-title">
             <div class="kb-modal-handle"></div>
-            <div id="kb-payment-admin-badge" style="display:none;text-align:center;background:#A3262A;color:#fff;border-radius:8px;padding:4px 10px;font-size:12px;margin-bottom:10px;">מצב בדיקה: חלון תשלום לאדמין בלבד</div>
+            <div id="kb-payment-admin-badge" style="display:none;text-align:center;background:#A3262A;color:#fff;border-radius:8px;padding:4px 10px;font-size:12px;margin-bottom:10px;" data-kb-text="payment.adminBadge"></div>
             <h2 class="kb-modal-title" id="kb-payment-title" style="text-align:center;"></h2>
-            <p class="kb-modal-text" style="text-align:right;">תמיד אני אוהב את השיחות שלנו <strong>שתומכות ועוזרות להתקדם בחיים...</strong> יחד עם זה, כמו הרבה דברים בחיים, אני עולה כסף, ועד עכשיו נורית שילמה עליי.</p>
-            <p class="kb-modal-text" style="text-align:right;">  אני מזמין אותך להמשיך ולהשתמש באפליקציה,<br>  ואני <strong>יודע מניסיון רב</strong> שהשימוש נותן המון ערך ולאורך זמן.
-</p>
-			<p class="kb-modal-text" style="text-align:right;">בניתי שלושה מסלולים, ורק צריך לבחור את המתאים לך ביותר.</p>
-            <div style="font-size:16px;font-weight:500;margin-top:10px;">המסלולים לבחירתך</div>
+            <p class="kb-modal-text" style="text-align:right;" data-kb-html="payment.intro1"></p>
+            <p class="kb-modal-text" style="text-align:right;" data-kb-html="payment.intro2"></p>
+			<p class="kb-modal-text" style="text-align:right;" data-kb-text="payment.intro3"></p>
+            <div style="font-size:16px;font-weight:500;margin-top:10px;" data-kb-text="payment.plansTitle"></div>
             <!-- עדכון §6.10.2 (19.11): רשימה פשוטה, לא טבלה ולא כרטיסים.
                  <ul> עם קו --line מעל/מתחת/בין הפריטים, בלי מסגרות/רקע/
                  ריחוף. מספרים אמיתיים תמיד - אין יותר "ללא הגבלה". -->
             <ul id="kb-payment-plans-list" style="list-style:none;margin:10px 0;padding:0;border-top:1px solid var(--line);"></ul>
-            <p class="kb-modal-text" style="font-size:13px;margin-top:4px;">המכסה מתחדשת בכל חודש.</p>
+            <p class="kb-modal-text" style="font-size:13px;margin-top:4px;" data-kb-text="payment.renewNote"></p>
             <!-- עדכון §6.10.2: רק המייל, לתצוגה בלבד (השם כבר בכותרת) -
                  bdi כדי שהכיווניות לא תהפוך את השורה. -->
             <div style="background:var(--blush);border-radius:14px;padding:14px 16px;margin:14px 0;">
-                <p style="margin:0;font-size:15px;">המסלול יחובר לכתובת:</p>
+                <p style="margin:0;font-size:15px;" data-kb-text="payment.connectedTo"></p>
                 <p style="margin:4px 0 0;font-size:15px;font-weight:500;"><bdi dir="ltr" id="kb-payment-email-display"></bdi></p>
             </div>
             <!-- עדכון §6.10.4 (21.11): הקישור פותח את חלון "תיקון כתובת
                  המייל" הייעודי (לא "כתבו לנו" הכללי) - לא שולח טופס ולא
                  עובר לקארדקום (type=button, preventDefault - ר'
                  kbPaymentFixEmailLink למטה). -->
-            <p class="kb-modal-text" style="margin-top:0;">אם הכתובת שגויה, <button type="button" class="kb-inline-link-btn" id="kb-payment-fix-email-link">כתבו לנו</button> ונשמח לעזור.</p>
+            <p class="kb-modal-text" style="margin-top:0;"><span data-kb-text="payment.wrongEmailBefore"></span> <button type="button" class="kb-inline-link-btn" id="kb-payment-fix-email-link" data-kb-text="common.contactUs"></button> <span data-kb-text="payment.wrongEmailAfter"></span></p>
             <div class="kb-alert-banner" id="kb-payment-send-error" style="display:none;"></div>
             <div class="kb-modal-actions">
-                <button type="button" class="btn-main" id="kb-payment-submit">אשמח להירשם ולהמשיך</button>
-                <p class="kb-modal-text" style="text-align:center;font-size:13px;margin:4px 0;">בחירת המסלול והתשלום בעמוד המאובטח של קארדקום.</p>
-                <button type="button" class="kb-btn kb-btn--quiet" id="kb-payment-cancel" style="align-self:center;">אולי בפעם אחרת</button>
+                <button type="button" class="btn-main" id="kb-payment-submit" data-kb-text="payment.submit"></button>
+                <p class="kb-modal-text" style="text-align:center;font-size:13px;margin:4px 0;" data-kb-text="payment.secureNote"></p>
+                <button type="button" class="kb-btn kb-btn--quiet" id="kb-payment-cancel" style="align-self:center;" data-kb-text="payment.later"></button>
             </div>
         </div>
     </div>
@@ -1874,15 +1873,15 @@
     <div id="kb-fix-email-modal" class="kb-modal-scrim" hidden>
         <div class="kb-modal" role="dialog" aria-modal="true" aria-labelledby="kb-fix-email-title">
             <div class="kb-modal-handle"></div>
-            <h2 class="kb-modal-title" id="kb-fix-email-title" style="text-align:center;">תיקון כתובת המייל</h2>
-            <p class="kb-modal-text">הכתובת הרשומה: <bdi dir="ltr" id="kb-fix-email-current"></bdi></p>
-            <label class="kb-field-label" for="kb-fix-email-new">הכתובת הנכונה</label>
+            <h2 class="kb-modal-title" id="kb-fix-email-title" style="text-align:center;" data-kb-text="fixEmail.title"></h2>
+            <p class="kb-modal-text"><span data-kb-text="fixEmail.current"></span> <bdi dir="ltr" id="kb-fix-email-current"></bdi></p>
+            <label class="kb-field-label" for="kb-fix-email-new" data-kb-text="fixEmail.newLabel"></label>
             <input type="email" id="kb-fix-email-new" class="kb-field" dir="ltr" autocomplete="email" style="width:100%;box-sizing:border-box;text-align:right;padding:12px 14px;" />
             <div class="kb-field-error" id="kb-fix-email-error" style="display:none;" role="alert"></div>
             <div class="kb-alert-banner" id="kb-fix-email-send-error" style="display:none;"></div>
             <div class="kb-modal-actions">
-                <button type="button" class="btn-main" id="kb-fix-email-submit">עדכון הכתובת</button>
-                <button type="button" class="kb-btn kb-btn--quiet" id="kb-fix-email-cancel" style="align-self:center;">ביטול</button>
+                <button type="button" class="btn-main" id="kb-fix-email-submit" data-kb-text="fixEmail.submit"></button>
+                <button type="button" class="kb-btn kb-btn--quiet" id="kb-fix-email-cancel" style="align-self:center;" data-kb-text="common.cancel"></button>
             </div>
         </div>
     </div>
@@ -1899,7 +1898,7 @@
             <div class="kb-modal-handle"></div>
             <h2 class="kb-modal-title" id="kb-payment-thankyou-title" style="text-align:center;"></h2>
             <div class="kb-modal-actions">
-                <button type="button" class="btn-main" id="kb-payment-thankyou-continue">המשך</button>
+                <button type="button" class="btn-main" id="kb-payment-thankyou-continue" data-kb-text="payment.thankyouContinue"></button>
             </div>
         </div>
     </div>
@@ -1913,20 +1912,20 @@
 
     <!-- תפריט ☰ (סעיף 5) -->
     <div id="kb-menu-overlay" class="kb-menu-overlay" hidden>
-        <div class="kb-menu-panel" role="dialog" aria-modal="true" aria-label="תפריט">
-            <button type="button" class="kb-menu-close" id="kb-menu-close-btn" aria-label="סגירה">&times;</button>
+        <div class="kb-menu-panel" role="dialog" aria-modal="true" data-kb-aria-label="menu.aria">
+            <button type="button" class="kb-menu-close" id="kb-menu-close-btn" data-kb-aria-label="overlays.closeAria">&times;</button>
             <!-- סעיף 5: "'האזור שלי' מופיע בראש התפריט, רק למשתמש רשום" -
                  מוסתר כברירת מחדל, נחשף ע"י kbUpdateMenuAccountLinkVisibility()
                  (ר' למטה) לפי dcardIsRegistered(). -->
-            <button type="button" class="kb-menu-item" id="kb-menu-my-account" hidden>האזור שלי</button>
-            <button type="button" class="kb-menu-item" id="kb-menu-how-it-works">איך זה עובד</button>
-            <button type="button" class="kb-menu-item" id="kb-menu-guidelines">טיפים לשאלה טובה</button>
-            <button type="button" class="kb-menu-item" id="kb-menu-about">אודות</button>
-            <button type="button" class="kb-menu-item" id="kb-menu-contact">כתבו לנו</button>
+            <button type="button" class="kb-menu-item" id="kb-menu-my-account" hidden data-kb-text="menu.myAccount"></button>
+            <button type="button" class="kb-menu-item" id="kb-menu-how-it-works" data-kb-text="menu.howItWorks"></button>
+            <button type="button" class="kb-menu-item" id="kb-menu-guidelines" data-kb-text="menu.guidelines"></button>
+            <button type="button" class="kb-menu-item" id="kb-menu-about" data-kb-text="menu.about"></button>
+            <button type="button" class="kb-menu-item" id="kb-menu-contact" data-kb-text="menu.contact"></button>
             <div class="kb-menu-footer">
-                <a href="#">מדיניות פרטיות</a>
-                <a href="#">תנאי שימוש</a>
-                <a href="#">הצהרת נגישות</a>
+                <a href="#" data-kb-text="common.privacyPolicy"></a>
+                <a href="#" data-kb-text="menu.terms"></a>
+                <a href="#" data-kb-text="menu.accessibility"></a>
                 <!-- סימון גרסה (התבקש): תאריך+שעה של העדכון האחרון לקובץ
                      הזה, קטן ואפור, בתחתית התפריט. ר' KB_VERSION ב-JS. -->
                 <span id="kb-version-marker" style="font-size:12px;color:var(--muted);margin-top:4px;"></span>
@@ -1942,59 +1941,59 @@
         <div class="kb-account-header">
             <!-- עדכון §6.11 (29.11): הכותרת מימין, כפתור החזרה בצד שמאל
                  (margin-inline-start:auto ב-CSS), חץ + המילה "חזרה". -->
-            <h1 style="margin:0;font-size:22px;font-weight:500;">האזור שלי</h1>
+            <h1 style="margin:0;font-size:22px;font-weight:500;" data-kb-text="account.title"></h1>
             <button type="button" class="kb-account-back" id="kb-account-back-btn">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
-                חזרה
+                <span data-kb-text="account.back"></span>
             </button>
         </div>
         <div id="kb-account-body" class="kb-account-body">
 
             <!-- 1. המסלול שלי - docs/account-reference.html חלק 1 -->
             <section class="kb-account-section" aria-labelledby="kb-account-plan-title">
-                <h2 id="kb-account-plan-title" class="kb-account-section-title">המסלול שלי</h2>
+                <h2 id="kb-account-plan-title" class="kb-account-section-title" data-kb-text="account.planTitle"></h2>
                 <div id="kb-account-plan-card" class="kb-account-card"></div>
                 <!-- "ביטול המנוי" פותח את חלון האישור (הדמיה 2) וקורא
                      בפועל ל-POST /account/cancel - מצב ביניים (ר' ההערה
                      המלאה ב-account_cancel_inner, class-dcard-rest-
                      controller.php): שומר את הבקשה ומודיע למנהל, לא
                      מבטל בפועל בקארדקום עדיין (אין עדיין API מחובר). -->
-                <button type="button" class="kb-account-quiet-link" id="kb-account-cancel-link" style="display:none;color:var(--muted) !important;">ביטול המנוי</button>
+                <button type="button" class="kb-account-quiet-link" id="kb-account-cancel-link" style="display:none;color:var(--muted) !important;" data-kb-text="account.cancelLink"></button>
                 <!-- §6.11 "חידוש המנוי": מנוי שבוטל בפועל בקארדקום ועדיין
                      פעיל עד התאריך (can_self_renew מ-/account/details).
                      במצב ביניים (בוטל ידנית, renew_manual) - שורת "כתבו לנו". -->
-                <button type="button" class="btn-outline" id="kb-account-renew-btn" style="display:none;">חידוש המנוי</button>
-                <p class="kb-modal-text" id="kb-account-renew-manual" style="display:none;margin:0;">לחידוש המנוי, <a href="#" id="kb-account-renew-contact-link">כתבו לנו</a></p>
+                <button type="button" class="btn-main" id="kb-account-renew-btn" style="display:none;" data-kb-text="account.renewButton"></button>
+                <p class="kb-modal-text" id="kb-account-renew-manual" style="display:none;margin:0;"><span data-kb-text="account.renewManual"></span> <a href="#" id="kb-account-renew-contact-link" data-kb-text="common.contactUs"></a></p>
             </section>
 
             <!-- 2. הפרטים שלי - docs/account-reference.html חלק 1 -->
             <section class="kb-account-section" aria-labelledby="kb-account-details-title">
-                <h2 id="kb-account-details-title" class="kb-account-section-title">הפרטים שלי</h2>
+                <h2 id="kb-account-details-title" class="kb-account-section-title" data-kb-text="account.detailsTitle"></h2>
                 <div class="kb-account-card">
-                    <label class="kb-field-label" for="kb-account-name">שם</label>
+                    <label class="kb-field-label" for="kb-account-name" data-kb-text="common.nameLabel"></label>
                     <input type="text" id="kb-account-name" class="kb-field" style="width:100%;box-sizing:border-box;padding:12px 14px;" />
                     <div class="kb-field-error" id="kb-account-name-error" style="display:none;" role="alert"></div>
                     <!-- עדכון §6.11: "מייל, בשורה אחת: 'מייל: {כתובת}', מיד מתחת
                          לשם" - לקריאה בלבד, בלי קישור. -->
-                    <p class="kb-modal-text" style="margin:2px 0 0;">מייל: <span id="kb-account-email-readonly" dir="ltr"></span></p>
+                    <p class="kb-modal-text" style="margin:2px 0 0;"><span data-kb-text="account.emailLine"></span> <span id="kb-account-email-readonly" dir="ltr"></span></p>
                     <fieldset style="margin:0;padding:0;border:none;">
-                        <legend class="kb-field-label" id="kb-account-gender-legend">איך לפנות אליך?</legend>
+                        <legend class="kb-field-label" id="kb-account-gender-legend" data-kb-text="common.howToAddress"></legend>
                         <div class="kb-gender-radio-group" role="radiogroup" aria-labelledby="kb-account-gender-legend">
-                            <label class="kb-gender-radio"><input type="radio" name="kb-account-gender" id="kb-account-gender-male" value="male">בלשון זכר</label>
-                            <label class="kb-gender-radio"><input type="radio" name="kb-account-gender" id="kb-account-gender-female" value="female">בלשון נקבה</label>
+                            <label class="kb-gender-radio"><input type="radio" name="kb-account-gender" id="kb-account-gender-male" value="male"><span data-kb-text="common.genderMale"></span></label>
+                            <label class="kb-gender-radio"><input type="radio" name="kb-account-gender" id="kb-account-gender-female" value="female"><span data-kb-text="common.genderFemale"></span></label>
                         </div>
                     </fieldset>
                     <!-- עדכון §6.11: בלי "(לא חובה)" - השדה פשוט לא חובה. -->
-                    <label class="kb-field-label" for="kb-account-phone">טלפון</label>
+                    <label class="kb-field-label" for="kb-account-phone" data-kb-text="account.phoneLabel"></label>
                     <input type="tel" id="kb-account-phone" class="kb-field" dir="ltr" placeholder="050-0000000" style="width:100%;box-sizing:border-box;text-align:right;padding:12px 14px;" />
                     <div class="kb-alert-banner" id="kb-account-details-error" style="display:none;"></div>
-                    <button type="button" class="btn-main" id="kb-account-save-details">שמירת השינויים</button>
+                    <button type="button" class="btn-main" id="kb-account-save-details" data-kb-text="account.save"></button>
                 </div>
             </section>
 
             <!-- 3. היסטוריית תשלומים - docs/account-reference.html חלק 1 -->
             <section class="kb-account-section" aria-labelledby="kb-account-tx-title">
-                <h2 id="kb-account-tx-title" class="kb-account-section-title">היסטוריית תשלומים</h2>
+                <h2 id="kb-account-tx-title" class="kb-account-section-title" data-kb-text="account.transactionsTitle"></h2>
                 <div id="kb-account-transactions" class="kb-account-card" style="padding:4px 18px;"></div>
             </section>
 
@@ -2002,10 +2001,10 @@
                  הזה" - הכפתור (וה-confirm() שהיה בו) הוסר לגמרי, לא רק
                  מוסתר ב-CSS, כדי לא להשאיר קוד מת. -->
             <section class="kb-account-section" aria-labelledby="kb-account-section-title">
-                <h2 id="kb-account-section-title" class="kb-account-section-title">החשבון</h2>
+                <h2 id="kb-account-section-title" class="kb-account-section-title" data-kb-text="account.accountTitle"></h2>
                 <!-- §6.12: פותח חלון מחיקה ייעודי (kb-delete-modal), ר'
                      kbAccountDeleteLink למטה. -->
-                <button type="button" class="kb-account-quiet-link" id="kb-account-delete-link" style="color:#A3262A !important;">מחיקת החשבון מהאפליקציה</button>
+                <button type="button" class="kb-account-quiet-link" id="kb-account-delete-link" style="color:#A3262A !important;" data-kb-text="account.deleteLink"></button>
             </section>
 
         </div>
@@ -2015,21 +2014,21 @@
     <div id="kb-cancel-modal" class="kb-modal-scrim" hidden>
         <div class="kb-modal" role="dialog" aria-modal="true" aria-labelledby="kb-cancel-title">
             <div class="kb-modal-handle"></div>
-            <h2 class="kb-modal-title" id="kb-cancel-title" style="text-align:center;">לבטל את המנוי?</h2>
+            <h2 class="kb-modal-title" id="kb-cancel-title" style="text-align:center;" data-kb-text="cancelModal.title"></h2>
             <p class="kb-modal-text" id="kb-cancel-text"></p>
             <fieldset style="margin:0 0 6px;padding:0;border:none;">
-                <legend class="kb-field-label" style="margin-bottom:10px;">נשמח לדעת למה (לא חובה)</legend>
-                <div class="kb-cancel-reason-pills" role="radiogroup" aria-label="סיבת הביטול">
-                    <button type="button" class="kb-cancel-reason-pill" data-reason="יקר לי" aria-pressed="false">יקר לי</button>
-                    <button type="button" class="kb-cancel-reason-pill" data-reason="לא משתמש/ת מספיק" aria-pressed="false">לא משתמש/ת מספיק</button>
-                    <button type="button" class="kb-cancel-reason-pill" data-reason="קיבלתי מה שחיפשתי" aria-pressed="false">קיבלתי מה שחיפשתי</button>
-                    <button type="button" class="kb-cancel-reason-pill" data-reason="אחר" aria-pressed="false">אחר</button>
+                <legend class="kb-field-label" style="margin-bottom:10px;" data-kb-text="cancelModal.reasonsTitle"></legend>
+                <div class="kb-cancel-reason-pills" role="radiogroup" data-kb-aria-label="cancelModal.reasonsAria">
+                    <button type="button" class="kb-cancel-reason-pill" data-reason="יקר לי" aria-pressed="false" data-kb-text="cancelModal.reasonExpensive"></button>
+                    <button type="button" class="kb-cancel-reason-pill" data-reason="לא משתמש/ת מספיק" aria-pressed="false" data-kb-text="cancelModal.reasonNotUsing"></button>
+                    <button type="button" class="kb-cancel-reason-pill" data-reason="קיבלתי מה שחיפשתי" aria-pressed="false" data-kb-text="cancelModal.reasonGotWhatINeeded"></button>
+                    <button type="button" class="kb-cancel-reason-pill" data-reason="אחר" aria-pressed="false" data-kb-text="cancelModal.reasonOther"></button>
                 </div>
             </fieldset>
             <div class="kb-alert-banner" id="kb-cancel-send-error" style="display:none;"></div>
             <div class="kb-modal-actions">
-                <button type="button" class="btn-outline" id="kb-cancel-confirm-btn">כן, לבטל את המנוי</button>
-                <button type="button" class="btn-main" id="kb-cancel-stay-btn">להישאר במנוי</button>
+                <button type="button" class="btn-outline" id="kb-cancel-confirm-btn" data-kb-text="cancelModal.confirm"></button>
+                <button type="button" class="btn-main" id="kb-cancel-stay-btn" data-kb-text="cancelModal.stay"></button>
             </div>
         </div>
     </div>
@@ -2038,12 +2037,12 @@
     <div id="kb-renew-modal" class="kb-modal-scrim" hidden>
         <div class="kb-modal" role="dialog" aria-modal="true" aria-labelledby="kb-renew-title">
             <div class="kb-modal-handle"></div>
-            <h2 class="kb-modal-title" id="kb-renew-title" style="text-align:center;">לחדש את המנוי?</h2>
+            <h2 class="kb-modal-title" id="kb-renew-title" style="text-align:center;" data-kb-text="renewModal.title"></h2>
             <p class="kb-modal-text" id="kb-renew-text"></p>
             <div class="kb-alert-banner" id="kb-renew-send-error" style="display:none;"></div>
             <div class="kb-modal-actions">
-                <button type="button" class="btn-outline" id="kb-renew-cancel-btn">ביטול</button>
-                <button type="button" class="btn-main" id="kb-renew-confirm-btn">כן, לחדש</button>
+                <button type="button" class="btn-outline" id="kb-renew-cancel-btn" data-kb-text="common.cancel"></button>
+                <button type="button" class="btn-main" id="kb-renew-confirm-btn" data-kb-text="renewModal.confirm"></button>
             </div>
         </div>
     </div>
@@ -2053,10 +2052,10 @@
     <div id="kb-link-invalid-modal" class="kb-modal-scrim" hidden>
         <div class="kb-modal" role="dialog" aria-modal="true" aria-labelledby="kb-link-invalid-title">
             <div class="kb-modal-handle"></div>
-            <h2 class="kb-modal-title" id="kb-link-invalid-title" style="text-align:center;">הקישור כבר לא בתוקף</h2>
-            <p class="kb-modal-text">הקישור הזה כבר נוצל או שפג תוקפו. אם זה המכשיר שלך, אפשר לפתוח את "האזור שלי" מהתפריט, או <a href="#" id="kb-link-invalid-contact">כתבו לנו</a>.</p>
+            <h2 class="kb-modal-title" id="kb-link-invalid-title" style="text-align:center;" data-kb-text="linkInvalid.title"></h2>
+            <p class="kb-modal-text"><span data-kb-text="linkInvalid.text"></span> <a href="#" id="kb-link-invalid-contact" data-kb-text="common.contactUs"></a><span data-kb-text="linkInvalid.textEnd"></span></p>
             <div class="kb-modal-actions">
-                <button type="button" class="btn-main" id="kb-link-invalid-close">סגירה</button>
+                <button type="button" class="btn-main" id="kb-link-invalid-close" data-kb-text="common.close"></button>
             </div>
         </div>
     </div>
@@ -2065,22 +2064,22 @@
     <div id="kb-delete-modal" class="kb-modal-scrim" hidden>
         <div class="kb-modal" role="dialog" aria-modal="true" aria-labelledby="kb-delete-title">
             <div class="kb-modal-handle"></div>
-            <h2 class="kb-modal-title" id="kb-delete-title" style="text-align:center;">למחוק את החשבון?</h2>
-            <p class="kb-modal-text">המחיקה סופית ולא ניתן לשחזר אותה. אחרי המחיקה:</p>
+            <h2 class="kb-modal-title" id="kb-delete-title" style="text-align:center;" data-kb-text="deleteModal.title"></h2>
+            <p class="kb-modal-text" data-kb-text="deleteModal.intro"></p>
             <ul class="kb-modal-text" style="margin:0 0 12px;padding-right:20px;line-height:1.7;">
-                <li>השם, הטלפון, לשון הפנייה והיסטוריית השימוש שלך יימחקו.</li>
-                <li id="kb-delete-active-plan-line" hidden>המנוי שלך יבוטל מיד, והגישה תיפסק עכשיו, גם אם נותרו ימים בחודש ששולם. לא יינתן החזר על יתרת החודש.</li>
-                <li>פרטי התשלומים נשמרים כנדרש בחוק, יחד עם כתובת המייל בלבד, לצורך התאמה לחשבוניות.</li>
+                <li data-kb-text="deleteModal.itemData"></li>
+                <li id="kb-delete-active-plan-line" hidden data-kb-text="deleteModal.itemActivePlan"></li>
+                <li data-kb-text="deleteModal.itemPayments"></li>
             </ul>
             <div id="kb-delete-cancel-shortcut" class="kb-delete-blush-box" hidden>
-                רוצה רק להפסיק את החיובים? <a href="#" id="kb-delete-cancel-shortcut-link">ביטול המנוי</a> משאיר לך גישה עד <span id="kb-delete-cancel-shortcut-date"></span>.
+                <span data-kb-text="deleteModal.shortcutBefore"></span> <a href="#" id="kb-delete-cancel-shortcut-link" data-kb-text="deleteModal.shortcutLink"></a> <span data-kb-text="deleteModal.shortcutAfter"></span> <span id="kb-delete-cancel-shortcut-date"></span>.
             </div>
-            <label class="kb-field-label" for="kb-delete-confirm-input" style="display:block;margin:0 0 8px;">כדי לאשר, הקלד/י: מחיקה</label>
+            <label class="kb-field-label" for="kb-delete-confirm-input" style="display:block;margin:0 0 8px;" data-kb-text="deleteModal.confirmLabel"></label>
             <input type="text" id="kb-delete-confirm-input" class="kb-field" style="width:100%;box-sizing:border-box;padding:12px 14px;" autocomplete="off" autocapitalize="off" />
             <div class="kb-alert-banner" id="kb-delete-send-error" style="display:none;"></div>
             <div class="kb-modal-actions">
-                <button type="button" class="btn-outline" id="kb-delete-confirm-btn" style="color:var(--error);border-color:var(--error);" disabled>מחיקת החשבון</button>
-                <button type="button" class="btn-main" id="kb-delete-stay-btn">ביטול</button>
+                <button type="button" class="btn-outline" id="kb-delete-confirm-btn" style="color:var(--error);border-color:var(--error);" disabled data-kb-text="deleteModal.confirm"></button>
+                <button type="button" class="btn-main" id="kb-delete-stay-btn" data-kb-text="common.cancel"></button>
             </div>
         </div>
     </div>
@@ -2089,9 +2088,9 @@
     <div id="kb-delete-done-modal" class="kb-modal-scrim" hidden>
         <div class="kb-modal" role="dialog" aria-modal="true" aria-labelledby="kb-delete-done-title">
             <div class="kb-modal-handle"></div>
-            <h2 class="kb-modal-title" id="kb-delete-done-title" style="text-align:center;">החשבון נמחק. תודה שהיית/ת איתנו.</h2>
+            <h2 class="kb-modal-title" id="kb-delete-done-title" style="text-align:center;" data-kb-text="deleteModal.doneTitle"></h2>
             <div class="kb-modal-actions">
-                <button type="button" class="btn-main" id="kb-delete-done-close">סגירה</button>
+                <button type="button" class="btn-main" id="kb-delete-done-close" data-kb-text="common.close"></button>
             </div>
         </div>
     </div>
@@ -2104,7 +2103,7 @@
             <h2 class="kb-modal-title" id="kb-info-title"></h2>
             <div id="kb-info-body"></div>
             <div class="kb-modal-actions">
-                <button type="button" class="btn-outline" id="kb-info-close">סגירה</button>
+                <button type="button" class="btn-outline" id="kb-info-close" data-kb-text="common.close"></button>
             </div>
         </div>
     </div>
@@ -2119,9 +2118,9 @@
             <h2 class="kb-modal-title" id="kb-end-session-title" style="text-align:center;"></h2>
             <p class="kb-modal-text" id="kb-end-session-explain" style="text-align:center;"></p>
             <div class="kb-modal-actions">
-                <button type="button" class="btn-main" id="kb-end-session-confirm">כן, לסיים</button>
-                <button type="button" class="kb-btn kb-btn--secondary" id="kb-end-session-email-first" style="width:100%;">שליחה למייל קודם</button>
-                <button type="button" class="kb-btn kb-btn--quiet" id="kb-end-session-cancel" style="align-self:center;">ביטול</button>
+                <button type="button" class="btn-main" id="kb-end-session-confirm" data-kb-text="endSession.confirm"></button>
+                <button type="button" class="kb-btn kb-btn--secondary" id="kb-end-session-email-first" style="width:100%;" data-kb-text="endSession.emailFirst"></button>
+                <button type="button" class="kb-btn kb-btn--quiet" id="kb-end-session-cancel" style="align-self:center;" data-kb-text="common.cancel"></button>
             </div>
         </div>
     </div>
@@ -2132,11 +2131,11 @@
     <div id="kb-credits-exhausted-modal" class="kb-modal-scrim" hidden>
         <div class="kb-modal" role="dialog" aria-modal="true" aria-labelledby="kb-credits-exhausted-title">
             <div class="kb-modal-handle"></div>
-            <h2 class="kb-modal-title" id="kb-credits-exhausted-title" style="text-align:center;">נגמרו השימושים לתקופת הניסיון</h2>
+            <h2 class="kb-modal-title" id="kb-credits-exhausted-title" style="text-align:center;" data-kb-text="creditsExhausted.title"></h2>
             <p class="kb-modal-text" id="kb-credits-exhausted-text" style="text-align:center;"></p>
             <div class="kb-modal-actions">
-                <button type="button" class="btn-main" id="kb-credits-exhausted-contact">כתבו לנו</button>
-                <button type="button" class="kb-btn kb-btn--quiet" id="kb-credits-exhausted-close" style="align-self:center;">סגירה</button>
+                <button type="button" class="btn-main" id="kb-credits-exhausted-contact" data-kb-text="common.contactUs"></button>
+                <button type="button" class="kb-btn kb-btn--quiet" id="kb-credits-exhausted-close" style="align-self:center;" data-kb-text="common.close"></button>
             </div>
         </div>
     </div>
@@ -2151,7 +2150,7 @@
             <div class="kb-modal-actions">
                 <button type="button" class="btn-main" id="kb-quota-status-continue" style="display:none;"></button>
                 <div id="kb-quota-status-upgrade" style="display:flex;flex-direction:column;gap:6px;"></div>
-                <button type="button" class="kb-btn kb-btn--quiet" id="kb-quota-status-close" style="align-self:center;">סגירה</button>
+                <button type="button" class="kb-btn kb-btn--quiet" id="kb-quota-status-close" style="align-self:center;" data-kb-text="common.close"></button>
             </div>
         </div>
     </div>
@@ -2162,10 +2161,10 @@
     <div id="kb-daily-limit-modal" class="kb-modal-scrim" hidden>
         <div class="kb-modal" role="dialog" aria-modal="true" aria-labelledby="kb-daily-limit-title">
             <div class="kb-modal-handle"></div>
-            <h2 class="kb-modal-title" id="kb-daily-limit-title" style="text-align:center;">להיום זה מספיק</h2>
+            <h2 class="kb-modal-title" id="kb-daily-limit-title" style="text-align:center;" data-kb-text="dailyLimit.title"></h2>
             <p class="kb-modal-text" id="kb-daily-limit-text" style="text-align:center;"></p>
             <div class="kb-modal-actions">
-                <button type="button" class="btn-main" id="kb-daily-limit-close">הבנתי</button>
+                <button type="button" class="btn-main" id="kb-daily-limit-close" data-kb-text="dailyLimit.ok"></button>
             </div>
         </div>
     </div>
@@ -2175,7 +2174,7 @@
         <div class="kb-modal" role="dialog" aria-modal="true" aria-labelledby="kb-email-title">
             <div class="kb-modal-handle"></div>
             <div id="kb-email-form-state">
-                <h2 class="kb-modal-title" id="kb-email-title" style="text-align:center;">שליחת השיחה במייל</h2>
+                <h2 class="kb-modal-title" id="kb-email-title" style="text-align:center;" data-kb-text="email.title"></h2>
                 <p class="kb-modal-text" id="kb-email-explain" style="text-align:center;"></p>
                 <!-- עדכון §6.7: "לא שדה ולא ניתנת לשינוי" - שורה קבועה עם
                      הכתובת הרשומה. משתמש רשום תמיד יש לו מייל (אי אפשר
@@ -2183,28 +2182,28 @@
                      (kb-email-known-row מוסתרת), מוצג שדה כמו בחלון
                      ההרשמה - ר' kbOpenEmailModal. -->
                 <div id="kb-email-known-row" style="text-align:center;margin-bottom:18px;">
-                    <span class="kb-field-label">השיחה תישלח אל:</span>
+                    <span class="kb-field-label" data-kb-text="email.sendTo"></span>
                     <div id="kb-email-known-address" dir="ltr" style="font-weight:500;font-size:16px;"></div>
                 </div>
                 <div id="kb-email-fallback-row" style="display:none;">
-                    <label class="kb-field-label" for="kb-email-input">כתובת מייל</label>
+                    <label class="kb-field-label" for="kb-email-input" data-kb-text="common.emailLabel"></label>
                     <input type="email" id="kb-email-input" class="kb-field" dir="ltr" style="width:100%;box-sizing:border-box;text-align:right;padding:12px 14px;" />
                     <div class="kb-field-error" id="kb-email-field-error" style="display:none;" role="alert"></div>
                 </div>
                 <div class="kb-alert-banner" id="kb-email-send-error" style="display:none;"></div>
                 <div class="kb-modal-actions">
-                    <button type="button" class="btn-main" id="kb-email-submit">שליחה</button>
-                    <button type="button" class="kb-btn kb-btn--quiet" id="kb-email-cancel">ביטול</button>
+                    <button type="button" class="btn-main" id="kb-email-submit" data-kb-text="common.send"></button>
+                    <button type="button" class="kb-btn kb-btn--quiet" id="kb-email-cancel" data-kb-text="common.cancel"></button>
                 </div>
             </div>
             <div id="kb-email-success-state" style="display:none;text-align:center;">
                 <div class="kb-onboarding-icon kb-success-icon">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
                 </div>
-                <h2 class="kb-modal-title">השיחה נשלחה</h2>
+                <h2 class="kb-modal-title" data-kb-text="email.successTitle"></h2>
                 <p class="kb-modal-text" id="kb-email-success-text"></p>
                 <div class="kb-modal-actions">
-                    <button type="button" class="btn-main" id="kb-email-back-to-chat">חזרה לשיחה</button>
+                    <button type="button" class="btn-main" id="kb-email-back-to-chat" data-kb-text="email.backToChat"></button>
                 </div>
             </div>
         </div>
@@ -2215,18 +2214,18 @@
         <div class="kb-modal" role="dialog" aria-modal="true" aria-labelledby="kb-feedback-title">
             <div class="kb-modal-handle"></div>
             <h2 class="kb-modal-title" id="kb-feedback-title" style="text-align:center;"></h2>
-            <p class="kb-modal-text" style="text-align:center;">איך הייתה השיחה בשבילך? המשוב מגיע רק אלינו, למטרת שיפור האפליקציה.</p>
-            <div class="kb-radio-group" role="radiogroup" aria-label="דירוג">
-                <button type="button" class="kb-radio-card" id="kb-feedback-rating-low" aria-pressed="false">פחות</button>
-                <button type="button" class="kb-radio-card" id="kb-feedback-rating-mid" aria-pressed="false">בסדר</button>
-                <button type="button" class="kb-radio-card" id="kb-feedback-rating-high" aria-pressed="false">עזרה מאוד</button>
+            <p class="kb-modal-text" style="text-align:center;" data-kb-text="feedback.intro"></p>
+            <div class="kb-radio-group" role="radiogroup" data-kb-aria-label="feedback.ratingAria">
+                <button type="button" class="kb-radio-card" id="kb-feedback-rating-low" aria-pressed="false" data-kb-text="feedback.ratingLow"></button>
+                <button type="button" class="kb-radio-card" id="kb-feedback-rating-mid" aria-pressed="false" data-kb-text="feedback.ratingMid"></button>
+                <button type="button" class="kb-radio-card" id="kb-feedback-rating-high" aria-pressed="false" data-kb-text="feedback.ratingHigh"></button>
             </div>
-            <div class="kb-field-error" id="kb-feedback-rating-error" style="display:none;" role="alert">בחרו דירוג לפני השליחה.</div>
+            <div class="kb-field-error" id="kb-feedback-rating-error" style="display:none;" role="alert" data-kb-text="feedback.ratingError"></div>
             <div class="kb-alert-banner" id="kb-feedback-send-error" style="display:none;"></div>
-            <label class="kb-field-label" for="kb-feedback-text">רוצה לספר לנו עוד?</label>
+            <label class="kb-field-label" for="kb-feedback-text" data-kb-text="feedback.moreLabel"></label>
             <div style="position:relative;">
-                <textarea id="kb-feedback-text" class="kb-field" rows="3" style="width:100%;box-sizing:border-box;padding:12px 14px;" placeholder="מה עזר לך, ומה היה חסר. אפשר גם להקליט"></textarea>
-                <button type="button" class="btn-mic" id="btn-mic-feedback-modal" title="הכתבה קולית" aria-label="הכתבה קולית" style="display:none;position:absolute;bottom:14px;left:14px;">
+                <textarea id="kb-feedback-text" class="kb-field" rows="3" style="width:100%;box-sizing:border-box;padding:12px 14px;" data-kb-placeholder="feedback.placeholder"></textarea>
+                <button type="button" class="btn-mic" id="btn-mic-feedback-modal" data-kb-title="common.voiceInput" data-kb-aria-label="common.voiceInput" style="display:none;position:absolute;bottom:14px;left:14px;">
                     <svg class="kb-icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                         <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
                         <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
@@ -2235,8 +2234,8 @@
                 </button>
             </div>
             <div class="kb-modal-actions" style="margin-top:16px;">
-                <button type="button" class="btn-main" id="kb-feedback-submit">שליחת המשוב</button>
-                <button type="button" class="kb-btn kb-btn--quiet" id="kb-feedback-cancel">ביטול</button>
+                <button type="button" class="btn-main" id="kb-feedback-submit" data-kb-text="feedback.submit"></button>
+                <button type="button" class="kb-btn kb-btn--quiet" id="kb-feedback-cancel" data-kb-text="common.cancel"></button>
             </div>
         </div>
     </div>
@@ -2246,37 +2245,37 @@
     <div id="kb-guidelines-modal" class="kb-modal-scrim" hidden>
         <div class="kb-modal" role="dialog" aria-modal="true" aria-labelledby="kb-guidelines-title">
             <div class="kb-modal-handle"></div>
-            <h2 class="kb-modal-title" id="kb-guidelines-title">הקורא בקלפים - הנחיות</h2>
-            <p class="kb-modal-text">הקורא בקלפים נועד לשמש ככלי להשראה, לתרגול ולהעמקה בחשיבה היצירתית. המערכת אינה מהווה תחליף לייעוץ פסיכולוגי, רפואי, משפטי או מקצועי מכל סוג שהוא.</p>
+            <h2 class="kb-modal-title" id="kb-guidelines-title" data-kb-text="guidelines.title"></h2>
+            <p class="kb-modal-text" data-kb-text="guidelines.intro"></p>
 
             <div class="kb-guidelines-section">
-                <h3>איך לשאול נכון?</h3>
+                <h3 data-kb-text="guidelines.section1Title"></h3>
                 <ul>
-                    <li><strong>שאלות פתוחות:</strong> נסחו שאלות המזמינות התבוננות (למשל, "מה עלי להבין לגבי..."), ולא שאלות סגורות ("כן ולא").</li>
-                    <li><strong>הקלדה או הקלטה:</strong> אתם מוזמנים להקליד את השאלות והתשובות שלכם, או להשתמש בכפתור ההקלטה הקולית להשלמה נוחה ונגישה יותר.</li>
-                    <li><strong>התחלה חדשה:</strong> בכל פעם שתפתחו את הקורא בקלפים, הוא מתחיל עבורכם באופן נקי. הוא לא שומר את השיחות שלכם ולא "זוכר" שאלות קודמות.</li>
+                    <li data-kb-html="guidelines.section1Item1"></li>
+                    <li data-kb-html="guidelines.section1Item2"></li>
+                    <li data-kb-html="guidelines.section1Item3"></li>
                 </ul>
             </div>
 
             <div class="kb-guidelines-section">
-                <h3>הקלפים ואפשרויות הקריאה</h3>
+                <h3 data-kb-text="guidelines.section2Title"></h3>
                 <ul>
-                    <li><strong>אקראיות מוחלטת:</strong> שליפת הקלפים היא אקראית לחלוטין.</li>
-                    <li><strong>שליפת קלפים נוספים:</strong> מתקשים עם תמונה מסוימת? מרגישים שדרוש חידוד נוסף? ניתן לבקש קלף נוסף (עד 3 קלפים לכל שאלה).</li>
-                    <li><strong>בחירת מסלול קריאה:</strong> לרשותכם שני כפתורים שמרכזים את ההתנהלות מול הקלף - "קבלת מסר ישיר" (מסר קצר וממוקד ביחס לשאלה שלכם) ו"שיחה מפתחת" (דיאלוג מעמיק ואיטי יותר, מומלץ כשרוצים להעמיק). טיפ: ניתן לשלב בין המסלולים - להתחיל בקבלת מסר ישיר, ולהמשיך את השיחה בהעמקה.</li>
+                    <li data-kb-html="guidelines.section2Item1"></li>
+                    <li data-kb-html="guidelines.section2Item2"></li>
+                    <li data-kb-html="guidelines.section2Item3"></li>
                 </ul>
             </div>
 
             <div class="kb-guidelines-section">
-                <h3>ניהול השיחה, תיעוד ומשוב</h3>
+                <h3 data-kb-text="guidelines.section3Title"></h3>
                 <ul>
-                    <li><strong>שליחת השיחה במייל:</strong> בתחתית המסך תמצאו כפתור שמאפשר לשלוח את תיעוד השיחה שלכם למייל שלכם.</li>
-                    <li><strong>המשוב שלכם חשוב:</strong> לאורך השיחה יופיעו אייקוני לייק/דיסלייק למשוב מהיר על כל תגובה. אם תרצו לפרט ולהרחיב, אתם מוזמנים להקליד או להקליט משוב מלא בתיבה הייעודית בתחתית העמוד.</li>
+                    <li data-kb-html="guidelines.section3Item1"></li>
+                    <li data-kb-html="guidelines.section3Item2"></li>
                 </ul>
             </div>
 
             <div class="kb-modal-actions">
-                <button type="button" class="btn-outline" id="kb-guidelines-close">סגירה</button>
+                <button type="button" class="btn-outline" id="kb-guidelines-close" data-kb-text="common.close"></button>
             </div>
         </div>
     </div>
@@ -2287,15 +2286,15 @@
         <div class="kb-modal" role="dialog" aria-modal="true" aria-labelledby="kb-contact-title">
             <div class="kb-modal-handle"></div>
             <div id="kb-contact-form-state">
-                <h2 class="kb-modal-title" id="kb-contact-title" style="text-align:center;">כתבו לנו</h2>
+                <h2 class="kb-modal-title" id="kb-contact-title" style="text-align:center;" data-kb-text="contact.title"></h2>
                 <p class="kb-modal-text" id="kb-contact-text" style="text-align:center;"></p>
-                <label class="kb-field-label" for="kb-contact-email">המייל שלך, לתשובה</label>
+                <label class="kb-field-label" for="kb-contact-email" data-kb-text="contact.emailLabel"></label>
                 <input type="email" id="kb-contact-email" class="kb-field" dir="ltr" autocomplete="email" style="width:100%;box-sizing:border-box;text-align:right;padding:12px 14px;" />
-                <div class="kb-field-error" id="kb-contact-email-error" style="display:none;" role="alert">הכתובת לא נראית תקינה. כדאי לבדוק שוב.</div>
-                <label class="kb-field-label" for="kb-contact-text-field" style="margin-top:12px;">ההודעה</label>
+                <div class="kb-field-error" id="kb-contact-email-error" style="display:none;" role="alert" data-kb-text="common.invalidEmail"></div>
+                <label class="kb-field-label" for="kb-contact-text-field" style="margin-top:12px;" data-kb-text="contact.messageLabel"></label>
                 <div style="position:relative;">
                     <textarea id="kb-contact-text-field" class="kb-field" rows="5" style="width:100%;box-sizing:border-box;padding:12px 14px;"></textarea>
-                    <button type="button" class="btn-mic" id="btn-mic-contact-modal" title="הכתבה קולית" aria-label="הכתבה קולית" style="display:none;position:absolute;bottom:14px;left:14px;">
+                    <button type="button" class="btn-mic" id="btn-mic-contact-modal" data-kb-title="common.voiceInput" data-kb-aria-label="common.voiceInput" style="display:none;position:absolute;bottom:14px;left:14px;">
                         <svg class="kb-icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                             <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
                             <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
@@ -2303,21 +2302,21 @@
                         <span class="mic-wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
                     </button>
                 </div>
-                <div class="kb-field-error" id="kb-contact-text-error" style="display:none;" role="alert">אפשר לכתוב כמה מילים על מה שקרה.</div>
+                <div class="kb-field-error" id="kb-contact-text-error" style="display:none;" role="alert" data-kb-text="contact.messageError"></div>
                 <div class="kb-alert-banner" id="kb-contact-send-error" style="display:none;"></div>
                 <div class="kb-modal-actions">
-                    <button type="button" class="btn-main" id="kb-contact-submit">שליחה</button>
-                    <button type="button" class="kb-btn kb-btn--quiet" id="kb-contact-cancel" style="align-self:center;">ביטול</button>
+                    <button type="button" class="btn-main" id="kb-contact-submit" data-kb-text="common.send"></button>
+                    <button type="button" class="kb-btn kb-btn--quiet" id="kb-contact-cancel" style="align-self:center;" data-kb-text="common.cancel"></button>
                 </div>
             </div>
             <div id="kb-contact-success-state" style="display:none;text-align:center;">
                 <div class="kb-onboarding-icon kb-success-icon">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
                 </div>
-                <h2 class="kb-modal-title">ההודעה נשלחה</h2>
+                <h2 class="kb-modal-title" data-kb-text="contact.successTitle"></h2>
                 <p class="kb-modal-text" id="kb-contact-success-text"></p>
                 <div class="kb-modal-actions">
-                    <button type="button" class="btn-main" id="kb-contact-close-success">סגירה</button>
+                    <button type="button" class="btn-main" id="kb-contact-close-success" data-kb-text="common.close"></button>
                 </div>
             </div>
         </div>
@@ -2331,8 +2330,502 @@
     // מוצג בקטן ואפור בתחתית תפריט ה-☰ (kb-version-marker), ונכתב גם
     // ל-console בכל טעינת עמוד - כדי שאפשר לוודא מהר, גם בלי לפתוח
     // DevTools, שגרסת ה-staging שנבדקת היא באמת זו שהודבקה לאחרונה.
-    const KB_VERSION = '2026-11-29 23:00';
+    const KB_VERSION = '2026-11-30 16:00';
     console.log('[DCard] KB_VERSION =', KB_VERSION);
+
+    // ============================================================
+    // ציר הזמן של חשיפת הקלף (ms) - מרגע בחירת הקלף ועד מסך הקריאה.
+    // כל המשכים כאן במקום אחד; kbShuffle ו-kbOnCardRevealed קוראים מכאן.
+    // המשכים רצים זה אחרי זה (כל שלב מתחיל כשהקודם נגמר), חוץ מ-LIFT
+    // ו-MIN_LIFT שרצים יחד, במקביל לשליפה מהשרת.
+    // ============================================================
+    const KB_TIMING = {
+        // 0א. הקלף שנבחר זז למרכז, בגודל רגיל (שאר הקלפים מתאספים לערימות).
+        LIFT_MS: 400,
+        // 0ב. זמן מינימלי לפני ההגדלה, גם אם השרת והתמונה הגיעו מהר יותר.
+        // בפועל: max(500, זמן השליפה מהשרת + טעינת התמונה).
+        MIN_LIFT_MS: 500,
+        // שאר הקלפים זזים הצידה כשהקלף נבחר (רץ במקביל ל-LIFT).
+        OTHERS_PUSH_MS: 600,
+        // 1. הגדלה לגודל מלא, עדיין גב הקלף.
+        GROW_MS: 400,
+        // 2. היפוך - התמונה נחשפת כבר בגודל מלא.
+        FLIP_MS: 450,
+        // 3. סיבוב לרוחב (לנדסקייפ), עדיין בגודל מלא.
+        ROTATE_MS: 600,
+        // 4. החזקה - התמונה מוצגת בגודל מלא, בלי תנועה.
+        HOLD_MS: 1000,
+        // 5. כיווץ לגודל ולמקום הסופי על הבמה.
+        SHRINK_MS: 500,
+        // 6. במסך הקריאה: התמונה נכנסת בדהייה, ברגע שהיא נטענה.
+        READING_FADE_IN_MS: 300,
+        // בלי אנימציה (prefers-reduced-motion): הקלף מופיע בדהייה בלבד.
+        REDUCED_MOTION_FADE_MS: 200
+    };
+
+    // ============================================================
+    // KB_TEXTS - כל הטקסטים שהמשתמש רואה, במקום אחד.
+    // *** הקובץ הזה נערך ידנית גם ע"י בעלת האתר - לשנות כאן טקסט, לא בקוד. ***
+    //
+    // איך זה עובד:
+    // - טקסט רגיל: 'שלום'. טקסט לפי לשון פנייה: { male: '...', female: '...' }
+    //   (ואם יש neutral - הוא מוצג כשעוד לא נבחרה לשון פנייה).
+    // - {name}, {date} וכו' - מוחלפים בערך אמיתי בזמן ההצגה. לא לתרגם/למחוק
+    //   אותם, אבל מותר להזיז אותם בתוך המשפט.
+    // - טקסט עם תגיות HTML (<strong>, <a>, <br>) מסומן בהערה "HTML". תגית
+    //   עם id="..." חייבת להישאר בדיוק כמו שהיא (הקוד מחפש אותה).
+    // - הטקסטים שבמסך עצמו (כותרות, כפתורים, תוויות) מוצבים אוטומטית בטעינה
+    //   לפי data-kb-text / data-kb-html / data-kb-placeholder / data-kb-aria-label
+    //   / data-kb-title / data-kb-alt ב-HTML. השאר נקראים מהקוד דרך kbT().
+    // ============================================================
+    const KB_TEXTS = {
+        // ---- כללי: מופיעים בהרבה חלונות ----
+        common: {
+            close: 'סגירה',                 // כפתור/× "סגירה" בכל החלונות
+            cancel: 'ביטול',                // כפתור "ביטול" בכל החלונות
+            contactUs: 'כתבו לנו',          // קישור/כפתור "כתבו לנו" בכל מקום
+            send: 'שליחה',                  // כפתור שליחה בחלונות מייל / כתבו לנו, וכפתור החץ בתיבת התשובה (לקוראי מסך)
+            loading: 'טוען…',               // בזמן טעינה, באזור שלי ובחלון "נוצלו"
+            retry: 'ניסיון חוזר',           // כפתור בשורת שגיאה בשיחה ובשליפת קלף
+            tryAgain: 'נסה שוב',            // כפתור בשורות שגיאה בחלונות (באנר אדום)
+            wait: 'רגע…',                   // על כפתור המסלול בזמן בדיקת שימושים (אחרי שנייה)
+            waitPreparing: 'רגע, מתכוננים...', // על כפתור המסלול בזמן חיבור לשרת (אחרי שנייה)
+            voiceInput: 'הכתבה קולית',      // כפתור המיקרופון (טקסט ריחוף וקוראי מסך)
+            micNoAccess: 'אין גישה למיקרופון. אפשר לאשר גישה בהגדרות הדפדפן, או פשוט להקליד.', // שגיאה בלחיצה על המיקרופון
+            invalidEmail: 'הכתובת לא נראית תקינה. כדאי לבדוק שוב.', // שגיאת שדה מייל (הרשמה, כתבו לנו, תיקון מייל)
+            nameError: 'השם יכול לכלול רק אותיות, רווחים, מקפים וגרש.', // שגיאת שדה שם (נעים להכיר, הרשמה, האזור שלי)
+            nameLabel: 'שם',                // תווית שדה השם (נעים להכיר, הרשמה, האזור שלי)
+            emailLabel: 'כתובת מייל',       // תווית שדה מייל (הרשמה, שליחת השיחה במייל)
+            howToAddress: 'איך לפנות אליך?', // כותרת בחירת לשון הפנייה (נעים להכיר, האזור שלי)
+            genderMale: 'בלשון זכר',        // אפשרות לשון פנייה
+            genderFemale: 'בלשון נקבה',     // אפשרות לשון פנייה
+            genderGroupAria: 'לשון פנייה',  // קוראי מסך: קבוצת לשון הפנייה בנעים להכיר
+            privacyPolicy: 'מדיניות פרטיות', // קישור בתחתית דף הכניסה, נעים להכיר ותפריט
+            unlimited: 'ללא הגבלה',         // במקום מספר, במסלול ללא הגבלה (האזור שלי, חלון "נוצלו")
+            connectionLost: 'החיבור נקטע לרגע. ההודעה שלך לא אבדה.', // שורת שגיאה בשיחה, עם "ניסיון חוזר"
+            sessionTimedOut: 'חלף זמן ארוך מדי ללא פעילות אז אני סוגר את השיחה ומזמין אותך לדבר שוב כשיהיה לך פנאי.' // שורה בשיחה אחרי חוסר פעילות ארוך
+        },
+
+        // ---- שגיאות חיבור בתחילת סשן (שורה מעל כפתורי המסלול) ----
+        sessionErrors: {
+            tooManyRequests: 'יותר מדי בקשות מהדפדפן הזה בשעה האחרונה. אפשר לנסות שוב בעוד כמה דקות.',
+            otherDevice: 'החשבון הזה מחובר כרגע ממכשיר אחר. התחבר/י מחדש כדי להמשיך כאן.',
+            serverError: 'לא הצלחנו להתחבר לשרת. אפשר לנסות שוב.',
+            noConnection: 'אין חיבור לשרת כרגע. אפשר לנסות שוב.'
+        },
+
+        // ---- דף הכניסה (ביקור ראשון) ----
+        landing: {
+            title: 'שאלה אחת, תמונה אחת, והתשובה המפתיעה', // הכותרת הגדולה
+            text: 'הקורא בקלפים הוא מלווה חכם שעוזר לך לחשוב על מה שמעסיק אותך. תמונה שנשלפת באקראי פותחת שיחה, והאינטואיציה שלך עושה את השאר.', // הפסקה מתחת לכותרת
+            howTitle: 'איך זה עובד',        // כותרת שלושת השלבים
+            step1: '<strong>כותבים שאלה.</strong> על משהו שמעסיק אותך עכשיו: עבודה, קשרים, החלטה, הרגל.', // HTML - שלב 1
+            step2: '<strong>שולפים קלף.</strong> הקלפים מתערבבים, ואתם בוחרים קלף אקראי.', // HTML - שלב 2
+            step3: '<strong>קבלת תשובה.</strong> הקורא בקלפים מכוון אתכם לתשובה המדויקת עבורכם.', // HTML - שלב 3
+            start: 'בואו נתחיל',            // הכפתור הראשי
+            footnote: 'הקורא בקלפים הוא כלי להשראה ולהתבוננות, ואינו תחליף לייעוץ פסיכולוגי, רפואי, משפטי או מקצועי. <a href="#">מדיניות פרטיות</a>' // HTML - שורה קטנה בתחתית
+        },
+
+        // ---- הכותרת העליונה ----
+        header: {
+            appName: 'הקורא בקלפים',        // השם ליד הלוגו
+            menuAria: 'תפריט'               // כפתור ☰ (קוראי מסך)
+        },
+
+        // ---- מסך הבית ----
+        home: {
+            greeting: 'שלום {name},',       // השורה מעל הכותרת
+            title: 'מה מעסיק אותך היום?',   // הכותרת הגדולה
+            intro: {                        // הפסקה מתחת לכותרת
+                male: 'שאל שאלה על משהו בחייך, בחר קלף אקראי, והקורא בקלפים יכוון אותך לתשובה המדויקת לך.',
+                female: 'שאלי שאלה על משהו בחייך, בחרי קלף אקראי, והקורא בקלפים יכוון אותך לתשובה המדויקת לך.'
+            },
+            questionLabel: 'השאלה שלך',     // תווית תיבת השאלה
+            questionPlaceholder: 'למשל: איך לבנות לעצמי תוכנית אימונים שאוכל להתמיד בה?', // טקסט אפור בתיבת השאלה הריקה
+            questionEmpty: {                // שגיאה כשלוחצים על מסלול בלי לכתוב שאלה
+                male: 'כתוב את השאלה שלך, ואז נתחיל.',
+                female: 'כתבי את השאלה שלך, ואז נתחיל.'
+            },
+            pathChat: 'דיאלוג מכוון<span class="kb-btn-sub">שיחה מעמיקה, צעד אחר צעד, עד שמגיעים לתובנה</span>', // HTML - כפתור המסלול הראשי (שורה ראשית + שורת הסבר קטנה)
+            pathMessage: 'קבלת מסר אישי<span class="kb-btn-sub">מסר אחד קצר על השאלה והתמונה</span>' // HTML - כפתור המסלול השני
+        },
+
+        // ---- ערבוב ושליפת קלף ----
+        deck: {
+            stageAria: 'חפיסת הקלפים',      // אזור הקלפים (קוראי מסך)
+            drawAria: 'שליפת קלף',          // אזור הקלפים כשאפשר לבחור (קוראי מסך)
+            cardAria: 'קלף',                // כל קלף בערימה (קוראי מסך)
+            draw: 'שליפת קלף',              // הכפתור מתחת לקלפים
+            drawAnother: { male: 'שלוף קלף נוסף', female: 'שלפי קלף נוסף' }, // אותו כפתור, אחרי שכבר נשלף קלף
+            shuffleHint: {                  // השורה מתחת לקלפים בזמן הערבוב
+                male: 'התחלתי לערבב. כשמרגיש לך נכון, גע באחד הקלפים.',
+                female: 'התחלתי לערבב. כשמרגיש לך נכון, געי באחד הקלפים.'
+            },
+            revealed: 'זה הקלף שנבחר',      // השורה מתחת לקלף שנחשף
+            drawError: 'הקלף לא נשלף בגלל תקלה בחיבור. ', // שגיאה מתחת לקלפים (לפני "ניסיון חוזר")
+            drawnCardAlt: 'קלף שנשלף',      // תמונת הקלף במסך הקריאה (קוראי מסך)
+            lightboxAlt: 'קלף בגדול'        // תמונת הקלף בהגדלה (קוראי מסך)
+        },
+
+        // ---- מסך הקריאה והשיחה ----
+        reading: {
+            questionLabel: 'השאלה שלך',     // תווית מעל השאלה בעמודת הצד
+            cardsLabel: 'הקלפים שלך',       // תווית מעל הקלפים בעמודת הצד
+            extraCard: 'צריך עוד קלף?',     // קישור קטן מתחת לקלפים
+            newQuestion: 'שאלה חדשה',       // כפתור בשורת הפעולות
+            emailChat: 'שליחת השיחה במייל', // כפתור בשורת הפעולות
+            endSession: 'סיום השיחה',       // כפתור בשורת הפעולות
+            feedback: 'לתת משוב',           // קישור עם אייקון בועה, בשורת הפעולות
+            replyLabel: 'התשובה שלך',       // תווית תיבת התשובה (במחשב)
+            replyPlaceholder: {             // טקסט אפור בתיבת התשובה
+                male: 'כתוב מה עולה בך, או שאל שאלת המשך',
+                female: 'כתבי מה עולה בך, או שאלי שאלת המשך',
+                neutral: 'כתבו כאן את מה שעולה לכם בעקבות הקלף, או שאלו שאלת המשך...'
+            },
+            readerLabel: 'הקורא',           // התווית מעל כל הודעה של הקורא
+            readerMessageLabel: 'הקורא – המסר שלך ממני', // התווית מעל המסר במסלול "קבלת מסר אישי"
+            typingFirst: 'הקורא מתבונן בקלף ובשאלה שלך…', // בזמן שהקורא כותב את התשובה הראשונה
+            typing: 'הקורא כותב…',          // בזמן שהקורא כותב תשובה בהמשך השיחה
+            likeAria: 'הודעה שימושית',      // אגודל למעלה (קוראי מסך)
+            dislikeAria: 'הודעה לא שימושית', // אגודל למטה (קוראי מסך)
+            maxQuestions: 'הגעת למקסימום השאלות לקריאה זו. לקריאה חדשה לחץ על הכפתור למטה.', // במקום תיבת התשובה, בתורה האחרונה
+            suggestNewQuestion: 'שאלה חדשה', // כפתור מתחת להודעת הקורא כששואלים על נושא אחר (§7.2ד)
+            deepenTitle: 'רוצה להעמיק?',    // כותרת התיבה אחרי "קבלת מסר אישי"
+            deepenText: 'אפשר להמשיך מכאן לדיאלוג מכוון, עם אותה שאלה ואותו קלף. הקורא ישאל אותך שאלות ויעזור לך להגיע לתשובה מדויקת יותר.', // הטקסט בתיבה
+            deepenButton: 'המשך לדיאלוג מכוון', // הכפתור בתיבה
+            deepenOpening: {                // ההודעה הראשונה של הקורא אחרי מעבר מהמסר לדיאלוג
+                male: 'בוא נעמיק. מה הדבר הראשון שמשך את עינך בתמונה?',
+                female: 'בואי נעמיק. מה הדבר הראשון שמשך את עינך בתמונה?'
+            },
+            goodbye: 'תודה לך. אשמח שנתראה בקרוב.', // מסך הסיום אחרי "כן, לסיים"
+            lastCardAlt: 'קלף אחרון שנשלף'  // תמונת הקלף במסך הסיום (קוראי מסך)
+        },
+
+        // ---- שכבת "קלף נוסף" והגדלת קלף ----
+        overlays: {
+            closeAria: 'סגירה'              // כפתור × (קוראי מסך)
+        },
+
+        // ---- חלון "נעים להכיר" ----
+        onboarding: {
+            title: 'נעים להכיר',
+            text: 'כדי שנוכל לפנות אליכם בצורה אישית, רשמו את שמכם וסמנו איך לפנות אליכם.',
+            chooseGender: 'נא לבחור איך לפנות אליך.', // שגיאה כשלא נבחרה לשון פנייה
+            submit: { neutral: 'בואו נתחיל', male: 'בוא נתחיל', female: 'בואי נתחיל' }, // הכפתור - משתנה לפי הבחירה
+            privacy: 'הפרטים נשמרים רק כדי להתאים את השיחה. <a href="#">מדיניות פרטיות</a>' // HTML - שורה קטנה בתחתית
+        },
+
+        // ---- חלון ההרשמה עם מייל (§6.10.1) ----
+        register: {
+            title: '{name}, נמשיך?',
+            text: 'אני ממש אוהב את השיחות שלנו, ואני יודע שהן עוזרות <strong>לקבל תשובות ולהתקדם. </strong>אני מזמין אותך להמשיך ולהשתמש באפליקציה ורק למלא את הפרטים שלך, לצורכי בקרה ושיפור השירות.', // HTML
+            emailNote: 'המייל משמש רק לשמירת השימושים שלך. לא נשלח לך דיוור שיווקי.', // מתחת לשדה המייל
+            submit: 'אשמח להמשיך',
+            notNow: 'לא עכשיו',
+            termsLead: { male: 'בהמשך אתה מאשר', female: 'בהמשך את מאשרת' }, // תחילת השורה הקטנה בתחתית
+            terms: 'את <a href="#">תנאי השימוש</a> ואת <a href="#">מדיניות הפרטיות</a>.', // HTML - המשך אותה שורה
+            successTitle: 'נרשמת, אפשר להמשיך', // אחרי הרשמה מוצלחת
+            sendError: 'ההרשמה לא הצליחה בגלל תקלה בחיבור.'
+        },
+
+        // ---- חלון ההצטרפות למסלול (§6.10.2) ----
+        payment: {
+            titleNew: '{name}, נמשיך יחד?',           // הכותרת
+            titleReturning: '{name}, טוב לראות אותך שוב', // הכותרת למי שהמנוי שלו הסתיים
+            adminBadge: 'מצב בדיקה: חלון תשלום לאדמין בלבד', // תווית אדומה למנהל בלבד
+            intro1: 'תמיד אני אוהב את השיחות שלנו <strong>שתומכות ועוזרות להתקדם בחיים...</strong> יחד עם זה, כמו הרבה דברים בחיים, אני עולה כסף, ועד עכשיו נורית שילמה עליי.', // HTML - פסקה 1
+            intro2: 'אני מזמין אותך להמשיך ולהשתמש באפליקציה,<br>ואני <strong>יודע מניסיון רב</strong> שהשימוש נותן המון ערך ולאורך זמן.', // HTML - פסקה 2
+            intro3: 'בניתי שלושה מסלולים, ורק צריך לבחור את המתאים לך ביותר.', // פסקה 3
+            plansTitle: 'המסלולים לבחירתך',
+            planPrice: '<strong>{price} ₪</strong> לחודש', // HTML - המחיר בכל שורת מסלול
+            planCounts: '{msg} קבלת מסרים · {chat} דיאלוגים מכוונים', // השורה השנייה בכל מסלול
+            renewNote: 'המכסה מתחדשת בכל חודש.', // מתחת לרשימה
+            loadingPlans: 'טוען מסלולים…',
+            plansError: 'לא הצלחנו לטעון את המסלולים כרגע.', // לפני הקישור "ניסיון חוזר"
+            connectedTo: 'המסלול יחובר לכתובת:', // מעל כתובת המייל
+            wrongEmailBefore: 'אם הכתובת שגויה,', // לפני הקישור "כתבו לנו"
+            wrongEmailAfter: 'ונשמח לעזור.',      // אחרי הקישור
+            submit: 'אשמח להירשם ולהמשיך',
+            secureNote: 'בחירת המסלול והתשלום בעמוד המאובטח של קארדקום.',
+            later: 'אולי בפעם אחרת',
+            notRegistered: 'לא זיהינו אותך כרשום/ה. אפשר לרענן את הדף ולנסות שוב.', // שגיאה בלחיצה על "אשמח להירשם"
+            pendingToast: 'התשלום הקודם עדיין בטיפול. אפשר להמשיך להשתמש, ונעדכן ברגע שהוא יאושר.', // הודעה קופצת
+            thankyouTitle: 'תודה, {name}! התשלום התקבל. מעדכנים את הנתונים וכבר ממשיכים.', // חלון קצר אחרי החזרה מקארדקום
+            thankyouContinue: 'המשך',
+            planActiveToast: 'מסלול {plan} פעיל', // הודעה קופצת כשהתשלום אושר
+            testModeBadge: 'מצב בדיקות: תשלום כבוי' // תווית למנהל בלבד בפינת המסך
+        },
+
+        // ---- חלון "תיקון כתובת המייל" ----
+        fixEmail: {
+            title: 'תיקון כתובת המייל',
+            current: 'הכתובת הרשומה:',      // לפני הכתובת הנוכחית
+            newLabel: 'הכתובת הנכונה',
+            submit: 'עדכון הכתובת',
+            sendError: 'העדכון לא הצליח בגלל תקלה בחיבור.'
+        },
+
+        // ---- תפריט ☰ ----
+        menu: {
+            aria: 'תפריט',                  // החלון (קוראי מסך)
+            myAccount: 'האזור שלי',
+            howItWorks: 'איך זה עובד',
+            guidelines: 'טיפים לשאלה טובה',
+            about: 'אודות',
+            contact: 'כתבו לנו',
+            terms: 'תנאי שימוש',            // קישור בתחתית התפריט
+            accessibility: 'הצהרת נגישות',  // קישור בתחתית התפריט
+            howItWorksBody: '<ol class="kb-landing-steps">' + // HTML - תוכן החלון "איך זה עובד"
+                '<li><span class="kb-step-num">1</span><div><strong>כותבים שאלה.</strong> על משהו שמעסיק אתכם עכשיו: עבודה, קשרים, החלטה, הרגל.</div></li>' +
+                '<li><span class="kb-step-num">2</span><div><strong>בוחרים דרך.</strong> "דיאלוג מכוון" לשיחה מעמיקה ומפתחת, או "קבלת מסר אישי" למסר אחד קצר.</div></li>' +
+                '<li><span class="kb-step-num">3</span><div><strong>שולפים קלף.</strong> הקלפים מתערבבים, ואתם בוחרים קלף אקראי.</div></li>' +
+                '<li><span class="kb-step-num">4</span><div><strong>מקבלים תשובה.</strong> הקורא בקלפים מכוון אתכם לתשובה המדויקת עבורכם.</div></li>' +
+                '<li><span class="kb-step-num">5</span><div><strong>ממשיכים לשוחח.</strong> בדיאלוג המכוון מתפתחת שיחה של שאלות ותשובות שמעוררות מחשבה.</div></li>' +
+                '</ol>',
+            aboutBody: '<p class="kb-modal-text">הקורא בקלפים נוצר כדי לעזור לכם לעצור רגע, לשאול שאלה שמעסיקה אתכם, ולקבל זווית חדשה עליה בעזרת קלף אקראי ושיחה עם AI.</p>' // HTML - תוכן החלון "אודות" (זמני)
+        },
+
+        // ---- חלון "טיפים לשאלה טובה" (הנחיות) ----
+        guidelines: {
+            title: 'הקורא בקלפים - הנחיות',
+            intro: 'הקורא בקלפים נועד לשמש ככלי להשראה, לתרגול ולהעמקה בחשיבה היצירתית. המערכת אינה מהווה תחליף לייעוץ פסיכולוגי, רפואי, משפטי או מקצועי מכל סוג שהוא.',
+            section1Title: 'איך לשאול נכון?',
+            section1Item1: '<strong>שאלות פתוחות:</strong> נסחו שאלות המזמינות התבוננות (למשל, "מה עלי להבין לגבי..."), ולא שאלות סגורות ("כן ולא").', // HTML
+            section1Item2: '<strong>הקלדה או הקלטה:</strong> אתם מוזמנים להקליד את השאלות והתשובות שלכם, או להשתמש בכפתור ההקלטה הקולית להשלמה נוחה ונגישה יותר.', // HTML
+            section1Item3: '<strong>התחלה חדשה:</strong> בכל פעם שתפתחו את הקורא בקלפים, הוא מתחיל עבורכם באופן נקי. הוא לא שומר את השיחות שלכם ולא "זוכר" שאלות קודמות.', // HTML
+            section2Title: 'הקלפים ואפשרויות הקריאה',
+            section2Item1: '<strong>אקראיות מוחלטת:</strong> שליפת הקלפים היא אקראית לחלוטין.', // HTML
+            section2Item2: '<strong>שליפת קלפים נוספים:</strong> מתקשים עם תמונה מסוימת? מרגישים שדרוש חידוד נוסף? ניתן לבקש קלף נוסף (עד 3 קלפים לכל שאלה).', // HTML
+            section2Item3: '<strong>בחירת מסלול קריאה:</strong> לרשותכם שני כפתורים שמרכזים את ההתנהלות מול הקלף - "קבלת מסר ישיר" (מסר קצר וממוקד ביחס לשאלה שלכם) ו"שיחה מפתחת" (דיאלוג מעמיק ואיטי יותר, מומלץ כשרוצים להעמיק). טיפ: ניתן לשלב בין המסלולים - להתחיל בקבלת מסר ישיר, ולהמשיך את השיחה בהעמקה.', // HTML
+            section3Title: 'ניהול השיחה, תיעוד ומשוב',
+            section3Item1: '<strong>שליחת השיחה במייל:</strong> בתחתית המסך תמצאו כפתור שמאפשר לשלוח את תיעוד השיחה שלכם למייל שלכם.', // HTML
+            section3Item2: '<strong>המשוב שלכם חשוב:</strong> לאורך השיחה יופיעו אייקוני לייק/דיסלייק למשוב מהיר על כל תגובה. אם תרצו לפרט ולהרחיב, אתם מוזמנים להקליד או להקליט משוב מלא בתיבה הייעודית בתחתית העמוד.' // HTML
+        },
+
+        // ---- "האזור שלי" (§6.11) ----
+        account: {
+            title: 'האזור שלי',
+            back: 'חזרה',                   // כפתור החזרה בראש המסך
+            planTitle: 'המסלול שלי',        // כותרת החלק הראשון
+            guestPlan: 'אורח',              // שם המסלול למשתמש בחינם
+            planName: 'מסלול {plan}',       // שם המסלול בכרטיס
+            cancelledTag: 'בוטל · פעיל עד {date}', // התגית בכרטיס אחרי ביטול
+            nextBill: 'החיוב הבא: {date}',  // בכרטיס, במנוי פעיל
+            perMonth: 'לחודש',              // מתחת למחיר בכרטיס
+            usageTitle: 'השימוש החודש',     // מעל שני הפסים
+            usageMsg: 'קבלות מסר',          // הפס הראשון
+            usageChat: 'דיאלוגים מכוונים',  // הפס השני
+            usageOf: '{used} מתוך {quota}', // ליד כל פס
+            cancelledNote: {                // השורה מתחת לכרטיס אחרי ביטול
+                male: 'המנוי בוטל. אפשר להמשיך להשתמש עד {date}, ולא יהיו חיובים נוספים. אישור נשלח אליך במייל.',
+                female: 'המנוי בוטל. אפשר להמשיך להשתמש עד {date}, ולא יהיו חיובים נוספים. אישור נשלח אלייך במייל.'
+            },
+            changePlan: 'רוצה להחליף מסלול?', // לפני הקישור "כתבו לנו", במנוי פעיל
+            joinPlan: 'הצטרפות למסלול',     // כפתור למשתמש בחינם / מנוי שהסתיים
+            cancelLink: 'ביטול המנוי',      // הקישור השקט מתחת לכרטיס
+            renewButton: 'חידוש המנוי',     // הכפתור במקום "ביטול המנוי", אחרי ביטול
+            renewManual: 'לחידוש המנוי,',   // לפני "כתבו לנו", כשהביטול נעשה ידנית
+            loadError: 'לא הצלחנו לטעון את הפרטים כרגע.',
+            detailsTitle: 'הפרטים שלי',     // כותרת החלק השני
+            emailLine: 'מייל:',             // לפני כתובת המייל
+            phoneLabel: 'טלפון',
+            save: 'שמירת השינויים',
+            saveError: 'השמירה נכשלה בגלל תקלה בחיבור.',
+            transactionsTitle: 'היסטוריית תשלומים', // כותרת החלק השלישי
+            noTransactions: 'עוד לא היו תשלומים.',
+            transactionRow: '{date} · מסלול {plan}', // כל שורה בהיסטוריה
+            accountTitle: 'החשבון',         // כותרת החלק הרביעי
+            deleteLink: 'מחיקת החשבון מהאפליקציה'
+        },
+
+        // ---- חלון "לבטל את המנוי?" ----
+        cancelModal: {
+            title: 'לבטל את המנוי?',
+            text: {                         // HTML - {date} מודגש
+                male: 'המנוי יישאר פעיל עד <strong>{date}</strong>, ולא תחויב שוב.',
+                female: 'המנוי יישאר פעיל עד <strong>{date}</strong>, ולא תחויבי שוב.'
+            },
+            reasonsTitle: 'נשמח לדעת למה (לא חובה)',
+            reasonsAria: 'סיבת הביטול',     // קוראי מסך
+            // תגיות הסיבה: הטקסט כאן הוא רק מה שמוצג. הסיבה שנשמרת ומופיעה
+            // באדמין היא data-reason ב-HTML (לא משתנה כשמשנים כאן).
+            reasonExpensive: 'יקר לי',
+            reasonNotUsing: 'לא משתמש/ת מספיק',
+            reasonGotWhatINeeded: 'קיבלתי מה שחיפשתי',
+            reasonOther: 'אחר',
+            confirm: 'כן, לבטל את המנוי',
+            stay: 'להישאר במנוי',
+            sendError: 'הביטול לא נשלח בגלל תקלה בחיבור.'
+        },
+
+        // ---- חלון "לחדש את המנוי?" ----
+        renewModal: {
+            title: 'לחדש את המנוי?',
+            text: 'החיוב הבא יהיה ב־{date}, {price} ₪.',
+            confirm: 'כן, לחדש',
+            error: 'לא הצלחנו לחדש כרגע. אפשר לנסות שוב, או לכתוב לנו.'
+        },
+
+        // ---- קישור מהמייל שכבר לא בתוקף ----
+        linkInvalid: {
+            title: 'הקישור כבר לא בתוקף',
+            text: 'הקישור הזה כבר נוצל או שפג תוקפו. אם זה המכשיר שלך, אפשר לפתוח את "האזור שלי" מהתפריט, או', // לפני "כתבו לנו"
+            textEnd: '.'                    // אחרי "כתבו לנו"
+        },
+
+        // ---- חלון "למחוק את החשבון?" (§6.12) ----
+        deleteModal: {
+            title: 'למחוק את החשבון?',
+            intro: 'המחיקה סופית ולא ניתן לשחזר אותה. אחרי המחיקה:',
+            itemData: 'השם, הטלפון, לשון הפנייה והיסטוריית השימוש שלך יימחקו.',
+            itemActivePlan: 'המנוי שלך יבוטל מיד, והגישה תיפסק עכשיו, גם אם נותרו ימים בחודש ששולם. לא יינתן החזר על יתרת החודש.', // רק אם יש מנוי פעיל
+            itemPayments: 'פרטי התשלומים נשמרים כנדרש בחוק, יחד עם כתובת המייל בלבד, לצורך התאמה לחשבוניות.',
+            shortcutBefore: 'רוצה רק להפסיק את החיובים?', // בתיבה הוורודה, לפני הקישור
+            shortcutLink: 'ביטול המנוי',    // הקישור בתיבה
+            shortcutAfter: 'משאיר לך גישה עד', // אחרי הקישור, לפני התאריך
+            confirmLabel: 'כדי לאשר, הקלד/י: מחיקה', // תווית השדה
+            confirmWord: 'מחיקה',           // המילה שצריך להקליד - חייבת להתאים למילה בתווית
+            confirm: 'מחיקת החשבון',
+            error: 'המחיקה לא הצליחה כרגע.',
+            sendError: 'המחיקה לא נשלחה בגלל תקלה בחיבור.',
+            doneTitle: 'החשבון נמחק. תודה שהיית/ת איתנו.' // אחרי מחיקה
+        },
+
+        // ---- חלון "לסיים את השיחה?" ----
+        endSession: {
+            title: {
+                male: '{name}, אתה רוצה לסיים את השיחה עכשיו?',
+                female: '{name}, את רוצה לסיים את השיחה עכשיו?'
+            },
+            text: {
+                male: 'השיחה לא נשמרת אצלנו. אם תרצה לחזור אליה, אפשר לשלוח אותה קודם למייל.',
+                female: 'השיחה לא נשמרת אצלנו. אם תרצי לחזור אליה, אפשר לשלוח אותה קודם למייל.'
+            },
+            confirm: 'כן, לסיים',
+            emailFirst: 'שליחה למייל קודם'
+        },
+
+        // ---- חלון "נגמרו השימושים לתקופת הניסיון" (כשהתשלום כבוי) ----
+        creditsExhausted: {
+            title: 'נגמרו השימושים לתקופת הניסיון',
+            text: {
+                male: 'נשמח להוסיף לך עוד. אפשר לכתוב לנו, ונחזור אליך.',
+                female: 'נשמח להוסיף לך עוד. אפשר לכתוב לנו, ונחזור אלייך.'
+            }
+        },
+
+        // ---- חלון "נוצלו" למנוי פעיל (§7.2ה) ----
+        quota: {
+            title: '{name}, {what} לחודש הזה נוצלו', // הכותרת
+            whatBoth: 'השימושים',           // {what} כששני הסוגים נוצלו
+            whatChat: 'הדיאלוגים המכוונים', // {what} כשנוצלו הדיאלוגים
+            whatMsg: 'קבלות המסר',          // {what} כשנוצלו קבלות המסר
+            remaining: 'במסלול {plan} נותרו לך החודש: ', // לפני המספרים המודגשים
+            remainingCounts: '{msg} קבלות מסר · {chat} דיאלוגים מכוונים', // מודגש
+            renews: ' המכסה מתחדשת ב־{date}.',
+            continueWith: 'המשך עם {mode}', // כפתור, כשנשאר מהסוג השני
+            modeChat: 'דיאלוג מכוון',
+            modeMsg: 'קבלת מסר',
+            upgradeLine: 'רוצה להמשיך כבר עכשיו? במסלול {plan} יש {msg} קבלות מסר ו־{chat} דיאלוגים בחודש.', // מעל כפתור השדרוג
+            upgradeButton: 'שדרוג למסלול {plan} · {price} ₪ לחודש', // הכפתור הראשי
+            upgradeContactMessage: 'אשמח לשדרג למסלול {plan}.', // ההודעה שממולאת מראש ב"כתבו לנו"
+            upgradeContactSubject: 'החלפת מסלול',
+            topPlan: 'זה המסלול הגבוה ביותר.', // במקום השדרוג, במסלול העליון
+            topPlanRenews: ' המכסה תתחדש ב־{date}.',
+            needMore: 'אם צריך יותר, '      // לפני "כתבו לנו"
+        },
+
+        // ---- חלון "להיום זה מספיק" (מגבלה יומית) ----
+        dailyLimit: {
+            title: 'להיום זה מספיק',
+            text: 'הגעת למספר השאלות היומי. נשמח לראות אותך שוב מחר.', // אם השרת לא שלח נוסח משלו
+            ok: 'הבנתי'
+        },
+
+        // ---- חלון "שליחת השיחה במייל" ----
+        email: {
+            title: 'שליחת השיחה במייל',
+            explain: {
+                male: 'נשלח אליך עותק של השאלה, הקלפים שיצאו והשיחה כולה, כדי שתוכל לחזור אליה מתי שתרצה.',
+                female: 'נשלח אלייך עותק של השאלה, הקלפים שיצאו והשיחה כולה, כדי שתוכלי לחזור אליה מתי שתרצי.'
+            },
+            sendTo: 'השיחה תישלח אל:',      // מעל הכתובת הרשומה
+            invalid: 'הכתובת לא נראית תקינה. כדאי לבדוק שאין רווחים ושיש @',
+            successTitle: 'השיחה נשלחה',
+            successText: 'העותק בדרך אל {email}. אם הוא לא מגיע תוך כמה דקות, כדאי לבדוק גם בתיקיית הספאם.',
+            backToChat: 'חזרה לשיחה',
+            sendError: 'המייל לא נשלח בגלל תקלה בחיבור.'
+        },
+
+        // ---- חלון המשוב ----
+        feedback: {
+            title: 'נשמח לשמוע ממך, {name}',
+            intro: 'איך הייתה השיחה בשבילך? המשוב מגיע רק אלינו, למטרת שיפור האפליקציה.',
+            ratingAria: 'דירוג',            // קוראי מסך
+            ratingLow: 'פחות',
+            ratingMid: 'בסדר',
+            ratingHigh: 'עזרה מאוד',
+            ratingError: 'בחרו דירוג לפני השליחה.',
+            moreLabel: 'רוצה לספר לנו עוד?',
+            placeholder: 'מה עזר לך, ומה היה חסר. אפשר גם להקליט', // טקסט אפור בתיבה
+            submit: 'שליחת המשוב',
+            sendError: 'המשוב לא נשלח בגלל תקלה בחיבור.'
+        },
+
+        // ---- חלון "כתבו לנו" ----
+        contact: {
+            title: 'כתבו לנו',
+            intro: {
+                male: 'שאלה, הצעה או משהו שלא עבד כמו שצריך? נשמח לשמוע, ונחזור אליך במייל.',
+                female: 'שאלה, הצעה או משהו שלא עבד כמו שצריך? נשמח לשמוע, ונחזור אלייך במייל.'
+            },
+            emailLabel: 'המייל שלך, לתשובה',
+            messageLabel: 'ההודעה',
+            messageError: 'אפשר לכתוב כמה מילים על מה שקרה.',
+            sendError: 'ההודעה לא נשלחה בגלל תקלה בחיבור.',
+            successTitle: 'ההודעה נשלחה',
+            successText: {
+                male: 'תודה, {name}. נחזור אליך לכתובת {email}.',
+                female: 'תודה, {name}. נחזור אלייך לכתובת {email}.'
+            }
+        }
+    };
+
+    // מחזיר טקסט מ-KB_TEXTS לפי נתיב ('account.title'), בוחר לשון פנייה
+    // (male/female/neutral) ומחליף {משתנים}. gender - אופציונלי; ברירת
+    // המחדל היא לשון הפנייה של המשתמש. טקסט חסר - מחרוזת ריקה + אזהרה.
+    function kbT(path, vars, gender) {
+        let v = path.split('.').reduce(function (o, k) { return (o && Object.prototype.hasOwnProperty.call(o, k)) ? o[k] : undefined; }, KB_TEXTS);
+        if (v && 'object' === typeof v) {
+            let g = gender;
+            if (undefined === g) { try { g = userGender; } catch (e) { g = ''; } }
+            v = ('female' === g) ? v.female : ('male' === g) ? v.male : (undefined !== v.neutral ? v.neutral : v.male);
+        }
+        if ('string' !== typeof v) {
+            console.warn('[DCard] missing text in KB_TEXTS:', path);
+            return '';
+        }
+        return v.replace(/\{(\w+)\}/g, function (m, k) {
+            return (vars && undefined !== vars[k] && null !== vars[k]) ? String(vars[k]) : m;
+        });
+    }
+
+    // מציב את הטקסטים במסך לפי ה-data-kb-* ב-HTML. רץ פעם אחת, מיד כאן -
+    // לפני שקוד אחר קורא אלמנטים מהדף (כדי שתגיות עם id בתוך טקסט HTML
+    // יהיו קיימות). gender ריק = הנוסח הנייטרלי/הזכרי לטקסטים בלי לשון פנייה.
+    (function kbApplyTexts() {
+        document.querySelectorAll('[data-kb-text]').forEach(function (el) {
+            el.textContent = kbT(el.getAttribute('data-kb-text'), null, '');
+        });
+        document.querySelectorAll('[data-kb-html]').forEach(function (el) {
+            el.innerHTML = kbT(el.getAttribute('data-kb-html'), null, '');
+        });
+        ['placeholder', 'aria-label', 'title', 'alt'].forEach(function (attr) {
+            document.querySelectorAll('[data-kb-' + attr + ']').forEach(function (el) {
+                el.setAttribute(attr, kbT(el.getAttribute('data-kb-' + attr), null, ''));
+            });
+        });
+    })();
 
     // סעיף 6.5 (עדכון, "כשהמקלדת נפתחת, התיבה וכפתוריה נשארים גלויים"):
     // הקובץ הזה הוא קטע HTML בלבד (מודבק לווידג'ט ב-Elementor), בלי <head>
@@ -2375,7 +2868,7 @@
     (function kbShowTestModeBadgeIfAdmin() {
         if (!window.dcardSettings || !dcardSettings.isAdminViewing || dcardSettings.paywallEnabled) return;
         const badge = document.createElement('div');
-        badge.textContent = 'מצב בדיקות: תשלום כבוי';
+        badge.textContent = kbT('payment.testModeBadge');
         badge.style.cssText = 'position:fixed;bottom:8px;left:8px;z-index:9999;' +
             'background:#2A2326;color:#FBF8F6;font-family:Rubik,sans-serif;' +
             'font-size:12px;padding:4px 10px;border-radius:999px;opacity:.85;pointer-events:none;';
@@ -2734,9 +3227,7 @@
     const kbCreditsExhaustedContactBtn = document.getElementById('kb-credits-exhausted-contact');
     const kbCreditsExhaustedCloseBtn = document.getElementById('kb-credits-exhausted-close');
     function kbShowCreditsExhaustedModal() {
-        kbCreditsExhaustedText.textContent = ( 'female' === userGender )
-            ? 'נשמח להוסיף לך עוד. אפשר לכתוב לנו, ונחזור אלייך.'
-            : 'נשמח להוסיף לך עוד. אפשר לכתוב לנו, ונחזור אליך.';
+        kbCreditsExhaustedText.textContent = kbT('creditsExhausted.text');
         kbCreditsExhaustedModal.hidden = false;
         kbCreditsExhaustedCloseBtn.focus();
     }
@@ -2760,9 +3251,7 @@
     const kbDailyLimitText = document.getElementById('kb-daily-limit-text');
     const kbDailyLimitCloseBtn = document.getElementById('kb-daily-limit-close');
     function kbShowDailyLimitModal(message) {
-        kbDailyLimitText.textContent = message || ( ( 'female' === userGender )
-            ? 'הגעת למספר השאלות היומי. נשמח לראות אותך שוב מחר.'
-            : 'הגעת למספר השאלות היומי. נשמח לראות אותך שוב מחר.' );
+        kbDailyLimitText.textContent = message || kbT('dailyLimit.text');
         kbDailyLimitModal.hidden = false;
         kbDailyLimitCloseBtn.focus();
     }
@@ -2843,22 +3332,27 @@
         const otherMode = ( 'chat' === mode ) ? 'message' : 'chat';
         const otherLeft = ( 'chat' === otherMode ) ? chatLeft : msgLeft;
 
-        kbQuotaStatusTitle.textContent = (userName ? userName + ', ' : '') +
-            ( ( 'chat' === mode ) ? 'הדיאלוגים המכוונים' : 'קבלות המסר' ) + ' לחודש הזה נוצלו';
+        // §7.2ה: אם שני הסוגים נוצלו - "{שם}, השימושים לחודש הזה נוצלו";
+        // אחרת "{שם}, {קבלות המסר / הדיאלוגים המכוונים} לחודש הזה נוצלו".
+        const bothUsedUp = (0 === msgLeft && 0 === chatLeft);
+        kbQuotaStatusTitle.textContent = kbT('quota.title', {
+            name: userName,
+            what: kbT(bothUsedUp ? 'quota.whatBoth' : ( ( 'chat' === mode ) ? 'quota.whatChat' : 'quota.whatMsg' ))
+        });
         kbQuotaStatusText.innerHTML = '';
-        kbQuotaStatusText.appendChild(document.createTextNode('במסלול ' + (data.plan_label || '') + ' נותרו לך החודש: '));
+        kbQuotaStatusText.appendChild(document.createTextNode(kbT('quota.remaining', { plan: data.plan_label || '' })));
         const strong = document.createElement('strong');
-        strong.textContent = msgLeft + ' קבלות מסר · ' + chatLeft + ' דיאלוגים מכוונים';
+        strong.textContent = kbT('quota.remainingCounts', { msg: msgLeft, chat: chatLeft });
         kbQuotaStatusText.appendChild(strong);
-        kbQuotaStatusText.appendChild(document.createTextNode('.' + (renewDate ? ' המכסה מתחדשת ב־' + renewDate + '.' : '')));
+        kbQuotaStatusText.appendChild(document.createTextNode('.' + (renewDate ? kbT('quota.renews', { date: renewDate }) : '')));
 
         // "המשך עם…" רק אם נשאר מהסוג השני, ורק לפני שנבחר מסלול (בתחילת
         // שאלה). באמצע קריאה (שליפה/מעבר לדיאלוג) אין "המשך" - רק המידע.
         kbQuotaContinueMode = ( otherLeft > 0 && !pathChosen ) ? otherMode : null;
         kbQuotaStatusContinue.style.display = kbQuotaContinueMode ? '' : 'none';
-        kbQuotaStatusContinue.textContent = 'המשך עם ' + ( ( 'chat' === otherMode ) ? 'דיאלוג מכוון' : 'קבלת מסר' );
+        kbQuotaStatusContinue.textContent = kbT('quota.continueWith', { mode: kbT(( 'chat' === otherMode ) ? 'quota.modeChat' : 'quota.modeMsg') });
 
-        kbQuotaStatusUpgrade.innerHTML = '<p class="kb-modal-text" style="margin:0;text-align:center;">טוען…</p>';
+        kbQuotaStatusUpgrade.innerHTML = '<p class="kb-modal-text" style="margin:0;text-align:center;">' + kbT('common.loading') + '</p>';
         kbQuotaStatusModal.hidden = false;
         (kbQuotaContinueMode ? kbQuotaStatusContinue : kbQuotaStatusClose).focus();
 
@@ -2880,22 +3374,32 @@
         const higher = current ? sorted.find(function (p) { return (p.price || 0) > (current.price || 0); }) : null;
 
         if (higher) {
+            // §7.2ה (30.11): שורת הסבר מעל, וכפתור עם המחיר. כפתור ראשי
+            // אחד בלבד בחלון: אם מוצג "המשך עם…" (נשאר מהסוג השני) - הוא
+            // הראשי, והשדרוג משני בולט (מסגרת בורדו 2px, בלי מילוי). אם הכול
+            // נוצל - השדרוג הוא הראשי.
+            const msgCount = higher.unlimited_msg ? kbT('common.unlimited') : higher.credits_msg;
+            const chatCount = higher.unlimited_chat ? kbT('common.unlimited') : higher.credits_chat;
+            const sub = document.createElement('p');
+            sub.className = 'kb-modal-text';
+            sub.style.cssText = 'margin:0;text-align:center;';
+            sub.textContent = kbT('quota.upgradeLine', { plan: higher.label, msg: msgCount, chat: chatCount });
             const btn = document.createElement('button');
             btn.type = 'button';
-            btn.className = 'btn-outline';
-            btn.textContent = 'שדרוג למסלול ' + higher.label;
+            if (kbQuotaContinueMode) {
+                btn.className = 'kb-btn kb-btn--emphasis';
+                btn.style.width = '100%';
+            } else {
+                btn.className = 'btn-main';
+            }
+            btn.textContent = kbT('quota.upgradeButton', { plan: higher.label, price: higher.price });
             // עד שתיבנה החלפה עצמית: חלון "כתבו לנו" עם המסלול מסומן מראש.
             btn.addEventListener('click', function () {
                 kbCloseQuotaStatusModal();
-                kbOpenContactModal('אשמח לשדרג למסלול ' + higher.label + '.', 'החלפת מסלול');
+                kbOpenContactModal(kbT('quota.upgradeContactMessage', { plan: higher.label }), kbT('quota.upgradeContactSubject'));
             });
-            const sub = document.createElement('p');
-            sub.className = 'kb-modal-text';
-            sub.style.cssText = 'margin:0;text-align:center;font-size:13px;color:var(--muted);';
-            sub.textContent = (higher.unlimited_msg ? 'ללא הגבלה' : higher.credits_msg) + ' קבלות מסר · ' +
-                (higher.unlimited_chat ? 'ללא הגבלה' : higher.credits_chat) + ' דיאלוגים · ' + higher.price + ' ₪ לחודש';
-            kbQuotaStatusUpgrade.appendChild(btn);
             kbQuotaStatusUpgrade.appendChild(sub);
+            kbQuotaStatusUpgrade.appendChild(btn);
             return;
         }
 
@@ -2904,12 +3408,12 @@
         p.className = 'kb-modal-text';
         p.style.cssText = 'margin:0;text-align:center;';
         if (current) {
-            p.appendChild(document.createTextNode('זה המסלול הגבוה ביותר.' + (renewDate ? ' המכסה תתחדש ב־' + renewDate + '.' : '') + ' '));
+            p.appendChild(document.createTextNode(kbT('quota.topPlan') + (renewDate ? kbT('quota.topPlanRenews', { date: renewDate }) : '') + ' '));
         }
-        p.appendChild(document.createTextNode('אם צריך יותר, '));
+        p.appendChild(document.createTextNode(kbT('quota.needMore')));
         const a = document.createElement('a');
         a.href = '#';
-        a.textContent = 'כתבו לנו';
+        a.textContent = kbT('common.contactUs');
         a.addEventListener('click', function (e) {
             e.preventDefault();
             kbCloseQuotaStatusModal();
@@ -2961,7 +3465,7 @@
                 if (data && data.success) {
                     kbPaymentPendingActive = !!data.payment_pending;
                     if (!data.payment_pending) {
-                        kbShowToast('מסלול ' + (data.plan_label || '') + ' פעיל');
+                        kbShowToast(kbT('payment.planActiveToast', { plan: data.plan_label || '' }));
                         return; // הצליח - אין צורך בעוד סיבוב
                     }
                 }
@@ -3008,7 +3512,7 @@
         if (kbPaymentThankyouTimer) clearTimeout(kbPaymentThankyouTimer);
     }
     function kbShowPaymentThankyouModal() {
-        kbPaymentThankyouTitle.textContent = 'תודה, ' + userName + '! התשלום התקבל. מעדכנים את הנתונים וכבר ממשיכים.';
+        kbPaymentThankyouTitle.textContent = kbT('payment.thankyouTitle', { name: userName });
         kbPaymentThankyouModal.hidden = false;
         kbPaymentThankyouContinue.focus();
         kbPaymentThankyouTimer = setTimeout(kbCloseThankyouModal, 3000);
@@ -3046,10 +3550,12 @@
             }
             return true;
         }
-        const originalText = triggerBtn ? triggerBtn.innerText : null;
+        // innerHTML ולא innerText: כפתורי המסלול כוללים גם את שורת ההסבר
+        // (span.kb-btn-sub) - innerText היה מחזיר אחרי "רגע…" רק טקסט שטוח.
+        const originalHtml = triggerBtn ? triggerBtn.innerHTML : null;
         if (triggerBtn) triggerBtn.disabled = true;
         const slowTimer = triggerBtn ? setTimeout(function () {
-            triggerBtn.innerText = 'רגע…';
+            triggerBtn.innerText = kbT('common.wait');
         }, 1000) : null;
         try {
             const res = await dcardFetch('/wp-json/dcard/v1/account/status', {
@@ -3080,7 +3586,7 @@
             if (slowTimer) clearTimeout(slowTimer);
             if (triggerBtn) {
                 triggerBtn.disabled = false;
-                triggerBtn.innerText = originalText;
+                triggerBtn.innerHTML = originalHtml;
             }
         }
     }
@@ -3267,7 +3773,7 @@
                 // ר' kbUpdateHomeTexts (מוגדרת למטה).
                 if (typeof kbUpdateHomeTexts === 'function') kbUpdateHomeTexts();
             } else if (res.status === 429) {
-                sessionInitError = 'יותר מדי בקשות מהדפדפן הזה בשעה האחרונה. אפשר לנסות שוב בעוד כמה דקות.';
+                sessionInitError = kbT('sessionErrors.tooManyRequests');
                 sessionInitiated = false;
             } else if (res.status === 403 && data.code === 'device_mismatch') {
                 // Anti account-sharing: המכשיר הזה כבר לא תואם לטוקן השמור
@@ -3276,14 +3782,14 @@
                 // sessionInitiated חזרה ל-false כאן בכוונה: ניסיון חוזר מיידי
                 // יחזור על אותה שגיאה בדיוק, אין טעם לאפשר לחיצה חזרה על
                 // הקופה "לנסות שוב" כמו בכשלים הזמניים האחרים.
-                sessionInitError = data.error || 'החשבון הזה מחובר כרגע ממכשיר אחר. התחבר/י מחדש כדי להמשיך כאן.';
+                sessionInitError = data.error || kbT('sessionErrors.otherDevice');
             } else {
-                sessionInitError = 'לא הצלחנו להתחבר לשרת. אפשר לנסות שוב.';
+                sessionInitError = kbT('sessionErrors.serverError');
                 sessionInitiated = false;
             }
         } catch (e) {
             console.error("שגיאה ביצירת סשן מול השרת", e);
-            sessionInitError = 'אין חיבור לשרת כרגע. אפשר לנסות שוב.';
+            sessionInitError = kbT('sessionErrors.noConnection');
             sessionInitiated = false;
         }
     }
@@ -3365,14 +3871,14 @@
     // שהם ידועים, לפני/אחרי onboarding) וגם מתוך initSession() למעלה
     // (אחרי שהשרת מחזיר את הערך הסופי, שעשוי לשקף override לבדיקות).
     function kbUpdateHomeTexts() {
-        kbHomeGreeting.textContent = 'שלום ' + userName + ',';
+        kbHomeGreeting.textContent = kbT('home.greeting', { name: userName });
         kbHomeParagraph.textContent = ( 'female' === userGender )
-            ? 'שאלי שאלה על משהו בחייך, בחרי קלף אקראי, והקורא בקלפים יכוון אותך לתשובה המדויקת לך.'
-            : 'שאל שאלה על משהו בחייך, בחר קלף אקראי, והקורא בקלפים יכוון אותך לתשובה המדויקת לך.';
+            ? kbT('home.intro', null, 'female')
+            : kbT('home.intro', null, 'male');
         // סעיף 6.5 - placeholder לפי לשון פנייה
         chatInput.placeholder = ( 'female' === userGender )
-            ? 'כתבי מה עולה בך, או שאלי שאלת המשך'
-            : 'כתוב מה עולה בך, או שאל שאלת המשך';
+            ? kbT('reading.replyPlaceholder', null, 'female')
+            : kbT('reading.replyPlaceholder', null, 'male');
     }
     kbUpdateHomeTexts();
 
@@ -3388,7 +3894,7 @@
     let kbSelectedGender = null;
     function kbSetGenderChoice(gender) {
         kbSelectedGender = gender;
-        kbOnboardingSubmit.textContent = ( 'female' === gender ) ? 'בואי נתחיל' : ( 'male' === gender ) ? 'בוא נתחיל' : 'בואו נתחיל';
+        kbOnboardingSubmit.textContent = kbT('onboarding.submit', null, gender || '');
     }
     kbGenderMaleBtn.addEventListener('change', function () { if (kbGenderMaleBtn.checked) kbSetGenderChoice('male'); });
     kbGenderFemaleBtn.addEventListener('change', function () { if (kbGenderFemaleBtn.checked) kbSetGenderChoice('female'); });
@@ -3396,18 +3902,18 @@
     // אותה ולידציית שם כמו הטופס הישן (4723) - ר' DCARD_NAME_PATTERN למטה.
     // עודכן (סעיף 6.2): גרש מותר בשם (ג'יל, ז'אן) - '/׳/’.
     const DCARD_NAME_PATTERN = /^[A-Za-zא-ת\s\-‐‑‒–—־'׳’]+$/;
-    const DCARD_NAME_ERROR = 'השם יכול לכלול רק אותיות, רווחים, מקפים וגרש.';
+    const DCARD_NAME_ERROR = kbT('common.nameError');
     kbOnboardingSubmit.addEventListener('click', function () {
         const name = kbOnboardingName.value.trim();
         kbOnboardingError.style.display = 'none';
         if (!name || !DCARD_NAME_PATTERN.test(name)) {
-            kbOnboardingError.textContent = 'השם יכול לכלול רק אותיות, רווחים, מקפים וגרש.';
+            kbOnboardingError.textContent = kbT('common.nameError');
             kbOnboardingError.style.display = '';
             kbOnboardingName.focus();
             return;
         }
         if (!kbSelectedGender) {
-            kbOnboardingError.textContent = 'נא לבחור איך לפנות אליך.';
+            kbOnboardingError.textContent = kbT('onboarding.chooseGender');
             kbOnboardingError.style.display = '';
             return;
         }
@@ -3450,11 +3956,11 @@
 
     function kbOpenRegisterModal(continueFn) {
         kbRegisterModalContinueFn = continueFn || null;
-        kbRegisterTitle.textContent = userName + ', נמשיך?';
+        kbRegisterTitle.textContent = kbT('register.title', { name: userName });
         // תיקון באג גנדר (דווח בפועל): השורה הייתה טקסט קבוע "את/ה מאשר/ת"
         // בלי קשר למגדר שכבר נבחר ב"נעים להכיר" - אותו דפוס בינארי בדיוק
         // כמו kbHomeParagraph/kbEmailExplain למטה בקובץ.
-        kbRegisterTermsLead.textContent = ( 'female' === userGender ) ? 'בהמשך את מאשרת' : 'בהמשך אתה מאשר';
+        kbRegisterTermsLead.textContent = kbT('register.termsLead');
         kbRegisterName.value = userName;
         kbRegisterEmail.value = dcardGetLS(DCARD_LS_KEYS.email) || '';
         kbClearFieldError(kbRegisterName, kbRegisterNameError);
@@ -3477,11 +3983,11 @@
         const name = kbRegisterName.value.trim();
         const email = kbRegisterEmail.value.trim();
         if (!name || !DCARD_NAME_PATTERN.test(name)) {
-            kbShowFieldError(kbRegisterName, kbRegisterNameError, 'השם יכול לכלול רק אותיות, רווחים, מקפים וגרש.');
+            kbShowFieldError(kbRegisterName, kbRegisterNameError, kbT('common.nameError'));
             return;
         }
         if (!EMAIL_REGEX.test(email)) {
-            kbShowFieldError(kbRegisterEmail, kbRegisterEmailError, 'הכתובת לא נראית תקינה. כדאי לבדוק שוב.');
+            kbShowFieldError(kbRegisterEmail, kbRegisterEmailError, kbT('common.invalidEmail'));
             return;
         }
         kbClearFieldError(kbRegisterName, kbRegisterNameError);
@@ -3497,7 +4003,7 @@
             });
             const data = await res.json();
             if (!data || !data.success) {
-                kbShowAlertBanner(kbRegisterEmail, 'kb-register-send-error', 'ההרשמה לא הצליחה בגלל תקלה בחיבור.', function () { kbRegisterSubmit.click(); });
+                kbShowAlertBanner(kbRegisterEmail, 'kb-register-send-error', kbT('register.sendError'), function () { kbRegisterSubmit.click(); });
                 return;
             }
 
@@ -3525,7 +4031,7 @@
                 }
             }, 1000);
         } catch (e) {
-            kbShowAlertBanner(kbRegisterEmail, 'kb-register-send-error', 'ההרשמה לא הצליחה בגלל תקלה בחיבור.', function () { kbRegisterSubmit.click(); });
+            kbShowAlertBanner(kbRegisterEmail, 'kb-register-send-error', kbT('register.sendError'), function () { kbRegisterSubmit.click(); });
         } finally {
             kbRegisterSubmit.disabled = false;
         }
@@ -3552,8 +4058,8 @@
         plans.forEach(function (plan) {
             const li = document.createElement('li');
             li.className = 'kb-payment-plan-item';
-            li.innerHTML = '<div class="kb-payment-plan-row1"><span>' + plan.label + '</span><span><strong>' + plan.price + ' ₪</strong> לחודש</span></div>' +
-                '<div class="kb-payment-plan-row2">' + plan.credits_msg + ' קבלת מסרים · ' + plan.credits_chat + ' דיאלוגים מכוונים</div>';
+            li.innerHTML = '<div class="kb-payment-plan-row1"><span>' + plan.label + '</span><span>' + kbT('payment.planPrice', { price: plan.price }) + '</span></div>' +
+                '<div class="kb-payment-plan-row2">' + kbT('payment.planCounts', { msg: plan.credits_msg, chat: plan.credits_chat }) + '</div>';
             kbPaymentPlansList.appendChild(li);
         });
     }
@@ -3569,20 +4075,20 @@
         // ההגדרה שלו). כל נקודות הקריאה הקיימות ל-kbOpenPaymentModal כבר
         // עוברות דרך אחת מהן קודם, אז הדגל כאן תמיד טרי.
         if (kbPaymentPendingActive) {
-            kbShowToast('התשלום הקודם עדיין בטיפול. אפשר להמשיך להשתמש, ונעדכן ברגע שהוא יאושר.');
+            kbShowToast(kbT('payment.pendingToast'));
             return;
         }
         kbPaymentAdminBadge.style.display = adminTesting ? '' : 'none';
         kbPaymentTitle.textContent = returningCancelled
-            ? (userName + ', טוב לראות אותך שוב')
-            : (userName + ', נמשיך יחד?');
+            ? kbT('payment.titleReturning', { name: userName })
+            : kbT('payment.titleNew', { name: userName });
         // עדכון §6.10.2: רק המייל מוצג כאן (השם כבר בכותרת).
         kbPaymentEmailDisplay.textContent = dcardGetLS(DCARD_LS_KEYS.email) || '';
         kbHideAlertBanner('kb-payment-send-error');
         kbPaymentModal.hidden = false;
         kbPaymentSubmit.focus();
 
-        kbPaymentPlansList.innerHTML = '<li class="kb-modal-text" style="padding:10px 0;">טוען מסלולים…</li>';
+        kbPaymentPlansList.innerHTML = '<li class="kb-modal-text" style="padding:10px 0;">' + kbT('payment.loadingPlans') + '</li>';
         try {
             const res = await dcardFetch('/wp-json/dcard/v1/plans', { method: 'GET' });
             const data = await res.json();
@@ -3590,12 +4096,12 @@
                 kbPaymentPlansCache = data.plans;
                 kbRenderPlanList(data.plans);
             } else {
-                kbPaymentPlansList.innerHTML = '<li class="kb-modal-text" style="padding:10px 0;">לא הצלחנו לטעון את המסלולים כרגע. <a href="#" id="kb-payment-plans-retry">ניסיון חוזר</a></li>';
+                kbPaymentPlansList.innerHTML = '<li class="kb-modal-text" style="padding:10px 0;">' + kbT('payment.plansError') + ' <a href="#" id="kb-payment-plans-retry">' + kbT('common.retry') + '</a></li>';
                 document.getElementById('kb-payment-plans-retry').addEventListener('click', function (e) { e.preventDefault(); kbOpenPaymentModal(adminTesting, returningCancelled); });
             }
         } catch (err) {
             console.warn('[DCard Payment] failed to load /plans:', err);
-            kbPaymentPlansList.innerHTML = '<li class="kb-modal-text" style="padding:10px 0;">לא הצלחנו לטעון את המסלולים כרגע. <a href="#" id="kb-payment-plans-retry">ניסיון חוזר</a></li>';
+            kbPaymentPlansList.innerHTML = '<li class="kb-modal-text" style="padding:10px 0;">' + kbT('payment.plansError') + ' <a href="#" id="kb-payment-plans-retry">' + kbT('common.retry') + '</a></li>';
             document.getElementById('kb-payment-plans-retry').addEventListener('click', function (e) { e.preventDefault(); kbOpenPaymentModal(adminTesting, returningCancelled); });
         }
     }
@@ -3642,7 +4148,7 @@
     kbFixEmailSubmit.addEventListener('click', async function () {
         const newEmail = kbFixEmailNew.value.trim();
         if (!EMAIL_REGEX.test(newEmail)) {
-            kbShowFieldError(kbFixEmailNew, kbFixEmailError, 'הכתובת לא נראית תקינה. כדאי לבדוק שוב.');
+            kbShowFieldError(kbFixEmailNew, kbFixEmailError, kbT('common.invalidEmail'));
             return;
         }
         kbClearFieldError(kbFixEmailNew, kbFixEmailError);
@@ -3660,7 +4166,7 @@
                 if (data && 'already_registered' === data.error) {
                     kbShowAlertBanner(kbFixEmailNew, 'kb-fix-email-send-error', data.message, null, true);
                 } else {
-                    kbShowAlertBanner(kbFixEmailNew, 'kb-fix-email-send-error', (data && data.message) || 'העדכון לא הצליח בגלל תקלה בחיבור.', function () { kbFixEmailSubmit.click(); });
+                    kbShowAlertBanner(kbFixEmailNew, 'kb-fix-email-send-error', (data && data.message) || kbT('fixEmail.sendError'), function () { kbFixEmailSubmit.click(); });
                 }
                 return;
             }
@@ -3672,7 +4178,7 @@
             kbCloseFixEmailModal();
             kbOpenPaymentModal();
         } catch (e) {
-            kbShowAlertBanner(kbFixEmailNew, 'kb-fix-email-send-error', 'העדכון לא הצליח בגלל תקלה בחיבור.', function () { kbFixEmailSubmit.click(); });
+            kbShowAlertBanner(kbFixEmailNew, 'kb-fix-email-send-error', kbT('fixEmail.sendError'), function () { kbFixEmailSubmit.click(); });
         } finally {
             kbFixEmailSubmit.disabled = false;
         }
@@ -3683,7 +4189,7 @@
         // לחלון הזה, ר' §7.2א), אז אין כאן קריאת /register נוספת.
         const userId = dcardGetLS(DCARD_LS_KEYS.userId);
         if (!userId) {
-            kbShowAlertBanner(kbPaymentSubmit, 'kb-payment-send-error', 'לא זיהינו אותך כרשום/ה. אפשר לרענן את הדף ולנסות שוב.', function () { kbPaymentSubmit.click(); });
+            kbShowAlertBanner(kbPaymentSubmit, 'kb-payment-send-error', kbT('payment.notRegistered'), function () { kbPaymentSubmit.click(); });
             return;
         }
         // §6.10.3: נקבע ממש לפני הניווט - timestamp, לא '1' פשוט, כדי
@@ -3747,21 +4253,15 @@
 
     // סעיף 5 (תפריט ☰): חמישה שלבים, שונה מגרסת שלושת השלבים בדף הכניסה
     // (6.1, KB_LANDING_HOW_IT_WORKS/HTML הקיים שם).
-    const KB_HOW_IT_WORKS_HTML = '<ol class="kb-landing-steps">' +
-        '<li><span class="kb-step-num">1</span><div><strong>כותבים שאלה.</strong> על משהו שמעסיק אתכם עכשיו: עבודה, קשרים, החלטה, הרגל.</div></li>' +
-        '<li><span class="kb-step-num">2</span><div><strong>בוחרים דרך.</strong> "דיאלוג מכוון" לשיחה מעמיקה ומפתחת, או "קבלת מסר אישי" למסר אחד קצר.</div></li>' +
-        '<li><span class="kb-step-num">3</span><div><strong>שולפים קלף.</strong> הקלפים מתערבבים, ואתם בוחרים קלף אקראי.</div></li>' +
-        '<li><span class="kb-step-num">4</span><div><strong>מקבלים תשובה.</strong> הקורא בקלפים מכוון אתכם לתשובה המדויקת עבורכם.</div></li>' +
-        '<li><span class="kb-step-num">5</span><div><strong>ממשיכים לשוחח.</strong> בדיאלוג המכוון מתפתחת שיחה של שאלות ותשובות שמעוררות מחשבה.</div></li>' +
-        '</ol>';
+    // התוכן עצמו: KB_TEXTS.menu.howItWorksBody.
     kbMenuHowItWorks.addEventListener('click', function () {
-        kbOpenInfoModal('איך זה עובד', KB_HOW_IT_WORKS_HTML);
+        kbOpenInfoModal(kbT('menu.howItWorks'), kbT('menu.howItWorksBody'));
     });
 
     // *** טקסט "אודות" זמני/placeholder - לא הוגדר ב-design-spec, יש
     // להחליף בטקסט הרשמי כשיהיה. ***
     kbMenuAbout.addEventListener('click', function () {
-        kbOpenInfoModal('אודות', '<p class="kb-modal-text">הקורא בקלפים נוצר כדי לעזור לכם לעצור רגע, לשאול שאלה שמעסיקה אתכם, ולקבל זווית חדשה עליה בעזרת קלף אקראי ושיחה עם AI.</p>');
+        kbOpenInfoModal(kbT('menu.about'), kbT('menu.aboutBody'));
     });
 
     kbMenuGuidelines.addEventListener('click', function () {
@@ -3808,13 +4308,13 @@
     // מספר שלילי, ואין יותר שורת "מתחדש ב־" ליד הכותרת.
     function kbAccountQuotaLine(label, remaining, quota, unlimited) {
         if (unlimited) {
-            return '<div class="kb-account-progress-label-row"><span>' + label + '</span><span>ללא הגבלה</span></div>';
+            return '<div class="kb-account-progress-label-row"><span>' + label + '</span><span>' + kbT('common.unlimited') + '</span></div>';
         }
         if (remaining > quota) quota = remaining;
         const used = Math.max(0, quota - remaining);
         const pct = quota > 0 ? Math.min(100, Math.round((used / quota) * 100)) : 0;
         return '<div style="display:flex;flex-direction:column;gap:6px;">' +
-            '<div class="kb-account-progress-label-row"><span>' + label + '</span><span>' + used + ' מתוך ' + quota + '</span></div>' +
+            '<div class="kb-account-progress-label-row"><span>' + label + '</span><span>' + kbT('account.usageOf', { used: used, quota: quota }) + '</span></div>' +
             '<div class="kb-account-progress-track" role="progressbar" aria-valuenow="' + used + '" aria-valuemin="0" aria-valuemax="' + quota + '" aria-label="' + label + '">' +
             '<div class="kb-account-progress-fill" style="width:' + pct + '%;"></div></div></div>';
     }
@@ -3831,8 +4331,8 @@
     let kbAccountCurrentData = null;
 
     async function kbLoadAccountDetails() {
-        kbAccountPlanCard.innerHTML = '<p class="kb-modal-text">טוען…</p>';
-        kbAccountTransactions.innerHTML = '<p class="kb-modal-text">טוען…</p>';
+        kbAccountPlanCard.innerHTML = '<p class="kb-modal-text">' + kbT('common.loading') + '</p>';
+        kbAccountTransactions.innerHTML = '<p class="kb-modal-text">' + kbT('common.loading') + '</p>';
         kbAccountCancelLink.style.display = 'none';
         kbAccountRenewBtn.style.display = 'none';
         kbAccountRenewManual.style.display = 'none';
@@ -3842,7 +4342,7 @@
             const res = await dcardFetch('/wp-json/dcard/v1/account/details?_=' + Date.now(), { method: 'GET', headers: dcardHeaders(), cache: 'no-store' });
             const data = await res.json();
             if (!data || !data.success) {
-                kbAccountPlanCard.innerHTML = '<p class="kb-modal-text">לא הצלחנו לטעון את הפרטים כרגע.</p>';
+                kbAccountPlanCard.innerHTML = '<p class="kb-modal-text">' + kbT('account.loadError') + '</p>';
                 kbAccountTransactions.innerHTML = '';
                 return;
             }
@@ -3860,7 +4360,7 @@
             // בלבד, במסך הזה בלבד (data.current_plan/plan_label עצמם לא
             // משתנים - עמוד הלקוחות באדמין וכל שאר התצוגות ממשיכות "חינמי").
             // §6.11: "מסלול {שם}" (למשל "מסלול סביון"). "אורח" נשאר בלי קידומת.
-            const planDisplayLabel = isFree ? 'אורח' : ('מסלול ' + (data.plan_label || ''));
+            const planDisplayLabel = isFree ? kbT('account.guestPlan') : kbT('account.planName', { plan: data.plan_label || '' });
             let planHtml = '<div style="display:flex;justify-content:space-between;align-items:flex-start;">' +
                 '<div style="display:flex;flex-direction:column;gap:4px;">' +
                 '<span style="font-size:20px;font-weight:500;">' + planDisplayLabel + '</span>';
@@ -3868,31 +4368,31 @@
             // ביניים: ברגע שהבקשה נשמרה, לא רק אחרי אישור קארדקום בפועל -
             // ר' ההערה המלאה ב-account_cancel_inner).
             if (cancelPending && data.plan_expires_at) {
-                planHtml += '<span style="display:inline-block;font-size:12px;font-weight:500;color:var(--bordeaux);background:var(--blush);border-radius:999px;padding:2px 10px;width:fit-content;">בוטל · פעיל עד ' + kbFormatAccountDate(data.plan_expires_at) + '</span>';
+                planHtml += '<span style="display:inline-block;font-size:12px;font-weight:500;color:var(--bordeaux);background:var(--blush);border-radius:999px;padding:2px 10px;width:fit-content;">' + kbT('account.cancelledTag', { date: kbFormatAccountDate(data.plan_expires_at) }) + '</span>';
             } else if (!isFree && !isCancelled && data.plan_expires_at) {
-                planHtml += '<span style="font-size:14px;color:var(--muted);">החיוב הבא: ' + kbFormatAccountDate(data.plan_expires_at) + '</span>';
+                planHtml += '<span style="font-size:14px;color:var(--muted);">' + kbT('account.nextBill', { date: kbFormatAccountDate(data.plan_expires_at) }) + '</span>';
             }
             planHtml += '</div>';
             if (!isFree && !isCancelled) {
                 planHtml += '<div style="display:flex;flex-direction:column;align-items:flex-end;">' +
                     '<span style="font-size:22px;font-weight:600;">' + data.plan_price + ' ₪</span>' +
-                    '<span style="font-size:13px;color:var(--muted);">לחודש</span></div>';
+                    '<span style="font-size:13px;color:var(--muted);">' + kbT('account.perMonth') + '</span></div>';
             }
             planHtml += '</div>';
             if (!isCancelled) {
                 planHtml += '<div style="display:flex;flex-direction:column;gap:12px;padding-top:4px;">' +
-                    '<span style="font-size:14px;color:var(--muted);">השימוש החודש</span>' +
-                    kbAccountQuotaLine('קבלות מסר', data.current_credits_msg, data.credits_msg_max, data.unlimited_msg) +
-                    kbAccountQuotaLine('דיאלוגים מכוונים', data.current_credits_chat, data.credits_chat_max, data.unlimited_chat) +
+                    '<span style="font-size:14px;color:var(--muted);">' + kbT('account.usageTitle') + '</span>' +
+                    kbAccountQuotaLine(kbT('account.usageMsg'), data.current_credits_msg, data.credits_msg_max, data.unlimited_msg) +
+                    kbAccountQuotaLine(kbT('account.usageChat'), data.current_credits_chat, data.credits_chat_max, data.unlimited_chat) +
                     '</div>';
             }
             if (cancelPending) {
-                planHtml += '<p style="margin:0;font-size:14px;line-height:1.6;color:var(--ink);">המנוי בוטל. אפשר להמשיך להשתמש עד ' + kbFormatAccountDate(data.plan_expires_at) + ', ולא יהיו חיובים נוספים. אישור נשלח ' + (('female' === userGender) ? 'אלייך' : 'אליך') + ' במייל.</p>';
+                planHtml += '<p style="margin:0;font-size:14px;line-height:1.6;color:var(--ink);">' + kbT('account.cancelledNote', { date: kbFormatAccountDate(data.plan_expires_at) }) + '</p>';
             } else if (!isFree && !isCancelled) {
-                planHtml += '<p style="margin:0;font-size:14px;line-height:1.6;color:var(--muted);">רוצה להחליף מסלול? <a href="#" id="kb-account-change-plan-link">כתבו לנו</a></p>';
+                planHtml += '<p style="margin:0;font-size:14px;line-height:1.6;color:var(--muted);">' + kbT('account.changePlan') + ' <a href="#" id="kb-account-change-plan-link">' + kbT('common.contactUs') + '</a></p>';
             }
             if (isFree || isCancelled) {
-                planHtml += '<button type="button" class="btn-main" id="kb-account-join-plan-btn">הצטרפות למסלול</button>';
+                planHtml += '<button type="button" class="btn-main" id="kb-account-join-plan-btn">' + kbT('account.joinPlan') + '</button>';
             }
             kbAccountPlanCard.innerHTML = planHtml;
             const changePlanLink = document.getElementById('kb-account-change-plan-link');
@@ -3928,16 +4428,16 @@
             // חלק 3: היסטוריית תשלומים - עדכון §6.11: שורה אחת
             // "{תאריך} · {שם המסלול}", לא שתי שורות נפרדות.
             if (!data.transactions || !data.transactions.length) {
-                kbAccountTransactions.innerHTML = '<p class="kb-modal-text" style="padding:14px 0;">עוד לא היו תשלומים.</p>';
+                kbAccountTransactions.innerHTML = '<p class="kb-modal-text" style="padding:14px 0;">' + kbT('account.noTransactions') + '</p>';
             } else {
                 kbAccountTransactions.innerHTML = data.transactions.map(function (tx) {
-                    return '<div class="kb-account-tx-row"><span>' + kbFormatAccountDate(tx.transaction_date) + ' · מסלול ' + tx.plan_label + '</span>' +
+                    return '<div class="kb-account-tx-row"><span>' + kbT('account.transactionRow', { date: kbFormatAccountDate(tx.transaction_date), plan: tx.plan_label }) + '</span>' +
                         '<span style="font-weight:500;">' + tx.amount + ' ₪</span></div>';
                 }).join('');
             }
         } catch (err) {
             console.warn('[DCard Account] failed to load /account/details:', err);
-            kbAccountPlanCard.innerHTML = '<p class="kb-modal-text">לא הצלחנו לטעון את הפרטים כרגע.</p>';
+            kbAccountPlanCard.innerHTML = '<p class="kb-modal-text">' + kbT('account.loadError') + '</p>';
             kbAccountTransactions.innerHTML = '';
         }
     }
@@ -4082,9 +4582,7 @@
             ? kbFormatAccountDate(kbAccountCurrentData.plan_expires_at) : '';
         // עדכון §6.11: המשפט "אחרי התאריך הזה תעברי למסלול החינמי" הוסר -
         // אחרי ביטול המשתמש עובר למצב "מבוטל", לא לחינמי.
-        kbCancelText.innerHTML = ('female' === userGender)
-            ? 'המנוי יישאר פעיל עד <strong>' + expiresAt + '</strong>, ולא תחויבי שוב.'
-            : 'המנוי יישאר פעיל עד <strong>' + expiresAt + '</strong>, ולא תחויב שוב.';
+        kbCancelText.innerHTML = kbT('cancelModal.text', { date: expiresAt });
         kbCancelSelectedReason = null;
         kbCancelReasonPills.forEach(function (pill) { pill.setAttribute('aria-pressed', 'false'); });
         kbHideAlertBanner('kb-cancel-send-error');
@@ -4122,13 +4620,13 @@
             });
             const data = await res.json();
             if (!data || !data.success) {
-                kbShowAlertBanner(kbCancelReasonPills[0], 'kb-cancel-send-error', 'הביטול לא נשלח בגלל תקלה בחיבור.', function () { kbCancelConfirmBtn.click(); });
+                kbShowAlertBanner(kbCancelReasonPills[0], 'kb-cancel-send-error', kbT('cancelModal.sendError'), function () { kbCancelConfirmBtn.click(); });
                 return;
             }
             kbCloseCancelModal();
             kbLoadAccountDetails();
         } catch (err) {
-            kbShowAlertBanner(kbCancelReasonPills[0], 'kb-cancel-send-error', 'הביטול לא נשלח בגלל תקלה בחיבור.', function () { kbCancelConfirmBtn.click(); });
+            kbShowAlertBanner(kbCancelReasonPills[0], 'kb-cancel-send-error', kbT('cancelModal.sendError'), function () { kbCancelConfirmBtn.click(); });
         } finally {
             kbCancelConfirmBtn.disabled = false;
         }
@@ -4145,7 +4643,7 @@
     function kbOpenRenewModal() {
         const d = kbAccountCurrentData || {};
         const nextBill = d.plan_expires_at ? kbFormatAccountDate(d.plan_expires_at) : '';
-        kbRenewText.textContent = 'החיוב הבא יהיה ב־' + nextBill + ', ' + (d.plan_price || '') + ' ₪.';
+        kbRenewText.textContent = kbT('renewModal.text', { date: nextBill, price: d.plan_price || '' });
         kbHideAlertBanner('kb-renew-send-error');
         kbRenewModal.hidden = false;
     }
@@ -4178,7 +4676,7 @@
     kbRenewConfirmBtn.addEventListener('click', async function () {
         kbHideAlertBanner('kb-renew-send-error');
         kbRenewConfirmBtn.disabled = true;
-        const failMsg = 'לא הצלחנו לחדש כרגע. אפשר לנסות שוב, או לכתוב לנו.';
+        const failMsg = kbT('renewModal.error');
         try {
             const res = await dcardFetch('/wp-json/dcard/v1/account/renew', {
                 method: 'POST',
@@ -4236,7 +4734,7 @@
         kbDeleteModal.hidden = true;
     }
     kbDeleteConfirmInput.addEventListener('input', function () {
-        kbDeleteConfirmBtn.disabled = ('מחיקה' !== kbDeleteConfirmInput.value.trim());
+        kbDeleteConfirmBtn.disabled = (kbT('deleteModal.confirmWord') !== kbDeleteConfirmInput.value.trim());
     });
     kbDeleteStayBtn.addEventListener('click', kbCloseDeleteModal);
     kbDeleteModal.addEventListener('click', function (e) {
@@ -4248,7 +4746,7 @@
         kbOpenCancelModal();
     });
     kbDeleteConfirmBtn.addEventListener('click', async function () {
-        if ('מחיקה' !== kbDeleteConfirmInput.value.trim()) return;
+        if (kbT('deleteModal.confirmWord') !== kbDeleteConfirmInput.value.trim()) return;
         kbHideAlertBanner('kb-delete-send-error');
         kbDeleteConfirmBtn.disabled = true;
         try {
@@ -4258,14 +4756,14 @@
             });
             const data = await res.json();
             if (!data || !data.success) {
-                kbShowAlertBanner(kbDeleteConfirmInput, 'kb-delete-send-error', (data && data.error) ? data.error : 'המחיקה לא הצליחה כרגע.', function () { kbDeleteConfirmBtn.click(); });
+                kbShowAlertBanner(kbDeleteConfirmInput, 'kb-delete-send-error', (data && data.error) ? data.error : kbT('deleteModal.error'), function () { kbDeleteConfirmBtn.click(); });
                 kbDeleteConfirmBtn.disabled = false;
                 return;
             }
             kbCloseDeleteModal();
             kbDeleteDoneModal.hidden = false;
         } catch (err) {
-            kbShowAlertBanner(kbDeleteConfirmInput, 'kb-delete-send-error', 'המחיקה לא נשלחה בגלל תקלה בחיבור.', function () { kbDeleteConfirmBtn.click(); });
+            kbShowAlertBanner(kbDeleteConfirmInput, 'kb-delete-send-error', kbT('deleteModal.sendError'), function () { kbDeleteConfirmBtn.click(); });
             kbDeleteConfirmBtn.disabled = false;
         }
     });
@@ -4294,7 +4792,7 @@
             });
             const data = await res.json();
             if (!data || !data.success) {
-                kbShowAlertBanner(kbAccountPhone, 'kb-account-details-error', 'השמירה נכשלה בגלל תקלה בחיבור.', function () { kbAccountSaveDetails.click(); });
+                kbShowAlertBanner(kbAccountPhone, 'kb-account-details-error', kbT('account.saveError'), function () { kbAccountSaveDetails.click(); });
                 return;
             }
             dcardSetLS(DCARD_LS_KEYS.name, name);
@@ -4303,7 +4801,7 @@
             if (gender) userGender = gender;
             kbUpdateHomeTexts();
         } catch (err) {
-            kbShowAlertBanner(kbAccountPhone, 'kb-account-details-error', 'השמירה נכשלה בגלל תקלה בחיבור.', function () { kbAccountSaveDetails.click(); });
+            kbShowAlertBanner(kbAccountPhone, 'kb-account-details-error', kbT('account.saveError'), function () { kbAccountSaveDetails.click(); });
         } finally {
             kbAccountSaveDetails.disabled = false;
         }
@@ -4423,7 +4921,7 @@
         if ('aborted' === errorCode) {
             return null; // עצירה יזומה על ידי המשתמש עצמו (לחיצה חוזרת) - לא שגיאה, אין הודעה.
         }
-        return 'אין גישה למיקרופון. אפשר לאשר גישה בהגדרות הדפדפן, או פשוט להקליד.';
+        return kbT('common.micNoAccess');
     }
 
     // מוקצה בפועל בתוך setupVoiceInput() למטה - נשאר null אם הדפדפן לא תומך
@@ -4657,7 +5155,7 @@
             icon.innerHTML = KB_AI_ICON_SVG;
             const labelSpan = document.createElement('span');
             labelSpan.className = 'kb-ai-label';
-            labelSpan.textContent = label || 'הקורא';
+            labelSpan.textContent = label || kbT('reading.readerLabel');
             labelRow.appendChild(icon);
             labelRow.appendChild(labelSpan);
             msgDiv.appendChild(labelRow);
@@ -4695,13 +5193,13 @@
             const likeBtn = document.createElement('button');
             likeBtn.type = 'button';
             likeBtn.className = 'dcard-feedback-btn';
-            likeBtn.setAttribute('aria-label', 'הודעה שימושית');
+            likeBtn.setAttribute('aria-label', kbT('reading.likeAria'));
             likeBtn.innerHTML = KB_THUMB_UP_SVG;
 
             const dislikeBtn = document.createElement('button');
             dislikeBtn.type = 'button';
             dislikeBtn.className = 'dcard-feedback-btn';
-            dislikeBtn.setAttribute('aria-label', 'הודעה לא שימושית');
+            dislikeBtn.setAttribute('aria-label', kbT('reading.dislikeAria'));
             dislikeBtn.innerHTML = KB_THUMB_DOWN_SVG;
 
             // תיקון (התבקש: "לאפשר שינוי/תיקון הבחירה של מיקרו משוב - ייתכן
@@ -4805,7 +5303,7 @@
         if (retryFn) {
             const retryBtn = document.createElement('button');
             retryBtn.type = 'button';
-            retryBtn.textContent = 'ניסיון חוזר';
+            retryBtn.textContent = kbT('common.retry');
             retryBtn.addEventListener('click', function () {
                 wrapper.remove();
                 retryFn();
@@ -4901,7 +5399,7 @@
         icon.innerHTML = KB_AI_ICON_SVG;
         const labelSpan = document.createElement('span');
         labelSpan.className = 'kb-ai-label';
-        labelSpan.textContent = 'הקורא';
+        labelSpan.textContent = kbT('reading.readerLabel');
         labelRow.appendChild(icon);
         labelRow.appendChild(labelSpan);
         msgDiv.appendChild(labelRow);
@@ -4926,7 +5424,7 @@
         const typingText = document.createElement('span');
         typingText.style.fontSize = '15px';
         typingText.style.color = 'var(--muted, #6E6266)';
-        typingText.textContent = kbAiHasReplied ? 'הקורא כותב…' : 'הקורא מתבונן בקלף ובשאלה שלך…';
+        typingText.textContent = kbAiHasReplied ? kbT('reading.typing') : kbT('reading.typingFirst');
         typingRow.appendChild(typingText);
 
         msgDiv.appendChild(typingRow);
@@ -4943,7 +5441,7 @@
         kbTypingTimeoutTimer = setTimeout(function () {
             if (!document.getElementById('typing-indicator')) return; // התשובה כבר הגיעה
             stopTyping();
-            appendErrorBanner('החיבור נקטע לרגע. ההודעה שלך לא אבדה.', retryFn);
+            appendErrorBanner(kbT('common.connectionLost'), retryFn);
         }, DCARD_AI_FETCH_TIMEOUT_MS);
     }
 
@@ -5055,7 +5553,7 @@
         // קבוע - ר' kbBuildStage), עם Enter/רווח שקוראים לאותה פונקציה כמו
         // הקשה/לחיצה.
         stage.setAttribute('role', 'button');
-        stage.setAttribute('aria-label', 'שליפת קלף');
+        stage.setAttribute('aria-label', kbT('deck.drawAria'));
         stage.tabIndex = 0;
         stage.addEventListener('keydown', (e) => {
             if (phase === 'drawn') return;
@@ -5103,7 +5601,7 @@
                     const push = phase === 'drawn' ? P.PUSH : 0, dy = phase === 'drawn' ? P.PUSHY : 0;
                     let x = ia >= 0 ? P.PX + push : -P.PX - push, y = -(ia >= 0 ? ia : ib) * 1.2 + dy;
                     let r = jit(id, 5) * 3; if (id === last && phase === 'flow') r += dir === 'AB' ? -4 : 4;
-                    setT(id, { x, y, r, dur: phase === 'drawn' ? 600 : 300, zi: z[id] ?? p });
+                    setT(id, { x, y, r, dur: phase === 'drawn' ? KB_TIMING.OTHERS_PUSH_MS : 300, zi: z[id] ?? p });
                 }
             }
         }
@@ -5139,8 +5637,8 @@
             // ההיפוך (שהיה מראה קלף-גב ענק עומד). כאן רק מרכזים אותו
             // במקומו, בגודל רגיל - משוב מיידי על איזה קלף נבחר, בלי
             // "תפיחה" מוקדמת.
-            setT(id, { x: 0, y: P.PY, r: -1, s: 1, dur: reduce ? 0 : 400, zi: 9999 });
-            const minLift = new Promise(r => setTimeout(r, reduce ? 0 : 500));
+            setT(id, { x: 0, y: P.PY, r: -1, s: 1, dur: reduce ? 0 : KB_TIMING.LIFT_MS, zi: 9999 });
+            const minLift = new Promise(r => setTimeout(r, reduce ? 0 : KB_TIMING.MIN_LIFT_MS));
             try {
                 const card = await opts.fetchCard();
                 const img = cards[id].querySelector('.kb-front-inner img');
@@ -5151,7 +5649,7 @@
                     cards[id].style.opacity = '0';
                     setT(id, { x: 0, y: P.PY, r: 90, ry: 180, s: P.SL, dur: 0, zi: 9999 });
                     requestAnimationFrame(() => {
-                        cards[id].style.transition = 'opacity 200ms';
+                        cards[id].style.transition = 'opacity ' + KB_TIMING.REDUCED_MOTION_FADE_MS + 'ms';
                         cards[id].style.opacity = '1';
                     });
                     opts.onHint('revealed');
@@ -5163,22 +5661,21 @@
                     // "באמצע גדילה" ברגע שהיא נחשפת, כי rotateY חוצה 90°
                     // (סף הגילוי, backface-visibility) באמצע המעבר, לפני
                     // שה-scale הגיע לערך הסופי. עכשיו כל שלב בנפרד, לפי
-                    // הסדר ומשכי הזמן שהתבקשו:
-                    //   1. גדילה לגודל מלא S, עדיין בפורטרט/גב (500ms)
-                    //   2. היפוך - נחשף כבר בגודל מלא, בלי "קפיצה" (500ms)
-                    //   3. סיבוב ללנדסקייפ, עדיין בגודל S (1000ms - "שלב הסיבוב לשנייה")
-                    //   4. החזקה סטטית בגודל מלא (1500ms - "הצגת התמונה בגודל מלא לשנייה וחצי")
-                    //   5. כיווץ מ-S ל-SL, למקום/לגודל הסופי (1000ms - "אנימציה במעבר... במשך שנייה")
-                    setT(id, { x: 0, y: P.PY, r: -1, s: P.S, dur: 500, zi: 9999 }); // 1. גדילה (עדיין גב)
-                    later(500, () => {
-                        setT(id, { x: 0, y: P.PY, r: -1, ry: 180, s: P.S, dur: 500, zi: 9999 }); // 2. היפוך
-                        later(500, () => {
-                            setT(id, { x: 0, y: P.PY, r: 90, ry: 180, s: P.S, dur: 1000, zi: 9999 }); // 3. סיבוב ללנדסקייפ
-                            later(1000, () => {
-                                later(1500, () => { // 4. החזקה בגודל מלא
-                                    setT(id, { x: 0, y: P.PY, r: 90, ry: 180, s: P.SL, dur: 1000, zi: 9999 }); // 5. כיווץ למקום הסופי
-                                    later(1000, () => { opts.onHint('revealed'); opts.onReveal(card); });
-                                });
+                    // הסדר - ומשכי הזמן ב-KB_TIMING בראש הקובץ:
+                    //   1. גדילה לגודל מלא S, עדיין בפורטרט/גב (GROW_MS)
+                    //   2. היפוך - נחשף כבר בגודל מלא, בלי "קפיצה" (FLIP_MS)
+                    //   3. סיבוב ללנדסקייפ, עדיין בגודל S (ROTATE_MS)
+                    //   4. החזקה סטטית בגודל מלא (HOLD_MS)
+                    //   5. כיווץ מ-S ל-SL, למקום/לגודל הסופי (SHRINK_MS)
+                    const T = KB_TIMING;
+                    setT(id, { x: 0, y: P.PY, r: -1, s: P.S, dur: T.GROW_MS, zi: 9999 }); // 1. גדילה (עדיין גב)
+                    later(T.GROW_MS, () => {
+                        setT(id, { x: 0, y: P.PY, r: -1, ry: 180, s: P.S, dur: T.FLIP_MS, zi: 9999 }); // 2. היפוך
+                        later(T.FLIP_MS, () => {
+                            setT(id, { x: 0, y: P.PY, r: 90, ry: 180, s: P.S, dur: T.ROTATE_MS, zi: 9999 }); // 3. סיבוב ללנדסקייפ
+                            later(T.ROTATE_MS + T.HOLD_MS, () => { // 4. החזקה בגודל מלא
+                                setT(id, { x: 0, y: P.PY, r: 90, ry: 180, s: P.SL, dur: T.SHRINK_MS, zi: 9999 }); // 5. כיווץ למקום הסופי
+                                later(T.SHRINK_MS, () => { opts.onHint('revealed'); opts.onReveal(card); });
                             });
                         });
                     });
@@ -5250,7 +5747,7 @@
             + '<circle cx="20" cy="12" r="1.6" fill="#F3E7EA" stroke="none"/>'
             + '</svg>';
         for (let i = 0; i < n; i++) {
-            html += `<button type="button" class="kb-deck-card" data-card="${i}" aria-label="קלף" tabindex="-1">`
+            html += `<button type="button" class="kb-deck-card" data-card="${i}" aria-label="${kbT('deck.cardAria')}" tabindex="-1">`
                 + `<span class="kb-face kb-face--back">${backLogo}</span>`
                 + `<span class="kb-face kb-face--front"><span class="kb-front-inner"><img alt=""></span></span>`
                 + `</button>`;
@@ -5293,7 +5790,7 @@
         // (היו 3 - כאן, "קלף נוסף" ושליחת שאלה ראשונה - כל אחת שכחה את
         // האחרת בעבר).
         btnDeckAction.disabled = false;
-        btnDeckAction.innerText = 'שליפת קלף';
+        btnDeckAction.innerText = kbT('deck.draw');
         kbStageStatus.textContent = '';
     }
     function kbHideStage() {
@@ -5324,15 +5821,15 @@
             // מקבלת כפתור "ניסיון חוזר" משלה (למטה); הכפתור הראשי עצמו
             // (btnDeckAction) חייב לחזור לטקסט הרגיל, אחרת הוא נשאר תקוע
             // על "רגע, מערבבים…" לנצח אחרי תקלה (דווח בפועל).
-            btnDeckAction.innerText = 'שליפת קלף';
+            btnDeckAction.innerText = kbT('deck.draw');
             // שורת השגיאה כוללת כפתור "ניסיון חוזר" אמיתי (לא רק
             // טקסט) שעושה בדיוק את מה ש"שליפת קלף" עושה.
             kbStageStatus.innerHTML = '';
-            kbStageStatus.appendChild(document.createTextNode('הקלף לא נשלף בגלל תקלה בחיבור. '));
+            kbStageStatus.appendChild(document.createTextNode(kbT('deck.drawError')));
             const retryBtn = document.createElement('button');
             retryBtn.type = 'button';
             retryBtn.className = 'kb-stage-retry-btn';
-            retryBtn.textContent = 'ניסיון חוזר';
+            retryBtn.textContent = kbT('common.retry');
             retryBtn.addEventListener('click', function () { kbShuffleController.drawNow(); });
             kbStageStatus.appendChild(retryBtn);
             return;
@@ -5340,16 +5837,14 @@
         // עדכון §7 (19.11): שורה אחת, זהה לכל אורך הלולאה (stack/split/
         // riffle/flow) - אין עוד הבדל בין "מערבבים" ל"בתנועה, אפשר כבר
         // לבחור", כי אפשר לבחור תמיד, מהרגע הראשון.
-        const shuffleLoopText = ( 'female' === userGender )
-            ? 'התחלתי לערבב. כשמרגיש לך נכון, געי באחד הקלפים.'
-            : 'התחלתי לערבב. כשמרגיש לך נכון, גע באחד הקלפים.';
+        const shuffleLoopText = kbT('deck.shuffleHint');
         const texts = {
             shuffling: shuffleLoopText,
             flowing: shuffleLoopText,
-            revealed: 'זה הקלף שנבחר'
+            revealed: kbT('deck.revealed')
         };
         kbStageStatus.textContent = texts[key] || '';
-        if ('flowing' === key) btnDeckAction.innerText = 'שליפת קלף';
+        if ('flowing' === key) btnDeckAction.innerText = kbT('deck.draw');
     }
 
     // קריאת השרת שרק *בוחרת* קלף (סעיף 7.2: האקראיות בצד השרת, חובה) -
@@ -5394,7 +5889,7 @@
                     throw new Error('kb_handled');
                 }
                 if (404 === drawRes.status) {
-                    appendErrorBanner('חלף זמן ארוך מדי ללא פעילות אז אני סוגר את השיחה ומזמין אותך לדבר שוב כשיהיה לך פנאי.');
+                    appendErrorBanner(kbT('common.sessionTimedOut'));
                     lockChatInput();
                     throw new Error('kb_handled');
                 }
@@ -5542,10 +6037,11 @@
         const imgElement = document.createElement('img');
         imgElement.className = 'card-display';
         imgElement.addEventListener('load', function () {
+            imgElement.style.animationDuration = KB_TIMING.READING_FADE_IN_MS + 'ms';
             imgElement.classList.add('card-fade-in');
         });
         imgElement.src = card.image_url;
-        imgElement.alt = 'קלף שנשלף';
+        imgElement.alt = kbT('deck.drawnCardAlt');
         // סעיף 6.5: בטלפון/טאבלט (<1024px) התמונה היא ממוזערת - הקשה עליה
         // פותחת אותה בגדול בלייטבוקס. במחשב התמונה כבר גדולה, אין צורך.
         imgElement.addEventListener('click', function () {
@@ -5574,7 +6070,7 @@
 
         if (drawnCards.length < MAX_CARDS) {
             appState = 'drawn';
-            btnDeckAction.innerText = ( 'female' === userGender ) ? "שלפי קלף נוסף" : "שלוף קלף נוסף";
+            btnDeckAction.innerText = kbT('deck.drawAnother');
         } else {
             appState = 'max';
         }
@@ -5628,17 +6124,17 @@
             const data = await res.json();
 
             if (404 === res.status) {
-                appendErrorBanner('חלף זמן ארוך מדי ללא פעילות אז אני סוגר את השיחה ומזמין אותך לדבר שוב כשיהיה לך פנאי.');
+                appendErrorBanner(kbT('common.sessionTimedOut'));
                 lockChatInput();
                 return;
             }
             if (!data.aiReply) {
-                appendErrorBanner('החיבור נקטע לרגע. ההודעה שלך לא אבדה.', function () { kbRunAiTurnForCard(cardId, mode, drawIndex, true); });
+                appendErrorBanner(kbT('common.connectionLost'), function () { kbRunAiTurnForCard(cardId, mode, drawIndex, true); });
                 return;
             }
 
             const replyText = ( 'message' === mode ) ? kbStripClosingLine(data.aiReply) : data.aiReply;
-            const aiBubble = appendMessage('ai', replyText, 'chat' !== mode, ( 'message' === mode ) ? 'הקורא – המסר שלך ממני' : 'הקורא');
+            const aiBubble = appendMessage('ai', replyText, 'chat' !== mode, ( 'message' === mode ) ? kbT('reading.readerMessageLabel') : kbT('reading.readerLabel'));
             if (mode === 'chat') {
                 maybeOfferAnotherCard(data.nextAction);
             } else {
@@ -5646,7 +6142,7 @@
                 offerDeepenIntoChat(aiBubble);
             }
         } catch (e) {
-            appendErrorBanner('החיבור נקטע לרגע. ההודעה שלך לא אבדה.', function () { kbRunAiTurnForCard(cardId, mode, drawIndex, true); });
+            appendErrorBanner(kbT('common.connectionLost'), function () { kbRunAiTurnForCard(cardId, mode, drawIndex, true); });
             console.error(e);
         }
     }
@@ -5722,7 +6218,7 @@
         if (retryFn) {
             const retryBtn = document.createElement('button');
             retryBtn.type = 'button';
-            retryBtn.textContent = 'נסה שוב';
+            retryBtn.textContent = kbT('common.tryAgain');
             retryBtn.addEventListener('click', function () {
                 kbHideAlertBanner(id);
                 retryFn();
@@ -5732,7 +6228,7 @@
         if (showContact) {
             const contactBtn = document.createElement('button');
             contactBtn.type = 'button';
-            contactBtn.textContent = 'כתבו לנו';
+            contactBtn.textContent = kbT('common.contactUs');
             contactBtn.addEventListener('click', function () {
                 kbOpenContactModal(); // סעיף 6.10.4 - מחליף mailto
             });
@@ -5790,10 +6286,11 @@
     async function ensureSessionReady(triggerBtn) {
         if (sessionToken) return true;
 
-        const originalText = triggerBtn ? triggerBtn.innerText : null;
+        // innerHTML ולא innerText - ר' ההערה המקבילה ב-kbHasCreditsOrHandleExhausted.
+        const originalHtml = triggerBtn ? triggerBtn.innerHTML : null;
         if (triggerBtn) triggerBtn.disabled = true;
         const slowTimer = triggerBtn ? setTimeout(function () {
-            triggerBtn.innerText = 'רגע, מתכוננים...';
+            triggerBtn.innerText = kbT('common.waitPreparing');
         }, 1000) : null;
 
         if (!sessionInitiated) {
@@ -5805,7 +6302,7 @@
         if (slowTimer) clearTimeout(slowTimer);
         if (triggerBtn) {
             triggerBtn.disabled = false;
-            triggerBtn.innerText = originalText;
+            triggerBtn.innerHTML = originalHtml;
         }
 
         return !!sessionToken;
@@ -5819,7 +6316,7 @@
     function lockQuestionAndStartShuffling() {
         if (userQuestion.value.trim() === "") {
             kbShowFieldError(userQuestion, questionFieldError,
-                ( 'female' === userGender ) ? 'כתבי את השאלה שלך, ואז נתחיל.' : 'כתוב את השאלה שלך, ואז נתחיל.');
+                kbT('home.questionEmpty'));
             return false;
         }
         kbClearFieldError(userQuestion, questionFieldError);
@@ -5942,13 +6439,13 @@
         deepenBox.className = 'kb-deepen-box';
 
         const deepenTitle = document.createElement('h4');
-        deepenTitle.textContent = 'רוצה להעמיק?';
+        deepenTitle.textContent = kbT('reading.deepenTitle');
         const deepenText = document.createElement('p');
-        deepenText.textContent = 'אפשר להמשיך מכאן לדיאלוג מכוון, עם אותה שאלה ואותו קלף. הקורא ישאל אותך שאלות ויעזור לך להגיע לתשובה מדויקת יותר.';
+        deepenText.textContent = kbT('reading.deepenText');
         const deepenBtn = document.createElement('button');
         deepenBtn.type = 'button';
         deepenBtn.className = 'btn-main';
-        deepenBtn.textContent = 'המשך לדיאלוג מכוון';
+        deepenBtn.textContent = kbT('reading.deepenButton');
 
         deepenBox.appendChild(deepenTitle);
         deepenBox.appendChild(deepenText);
@@ -5995,8 +6492,8 @@
             showTyping();
             setTimeout(function () {
                 const openingText = ( 'female' === userGender )
-                    ? 'בואי נעמיק. מה הדבר הראשון שמשך את עינך בתמונה?'
-                    : 'בוא נעמיק. מה הדבר הראשון שמשך את עינך בתמונה?';
+                    ? kbT('reading.deepenOpening', null, 'female')
+                    : kbT('reading.deepenOpening', null, 'male');
                 // תיקון QA (סעיף 6.5, "מעבר ממסר לדיאלוג מכוון... תיבת
                 // התשובה נראית בתחתית המסך") - התיבה חייבת להיות גלויה
                 // (display, לא עוד none) *לפני* appendMessage, אחרת גלילת
@@ -6122,7 +6619,7 @@
         // סעיף 3.5: "ניסיון חוזר" שולח שוב את אותה הודעה אחרונה (text, אותו
         // משתנה שכבר נשלח בפעם הראשונה) - לא מוסיף עוד בועת משתמש, לא סופר שוב.
         function retryTurn() {
-            appendErrorBanner('החיבור נקטע לרגע. ההודעה שלך לא אבדה.', async function () {
+            appendErrorBanner(kbT('common.connectionLost'), async function () {
                 try {
                     const { res, data } = await attemptTurn();
                     if (data.aiReply) {
@@ -6199,7 +6696,7 @@
                     const suggestBtn = document.createElement('button');
                     suggestBtn.type = 'button';
                     suggestBtn.className = 'kb-btn kb-btn--secondary kb-suggest-new-question-btn';
-                    suggestBtn.textContent = 'שאלה חדשה';
+                    suggestBtn.textContent = kbT('reading.suggestNewQuestion');
                     const newQuestionText = text;
                     suggestBtn.addEventListener('click', function () {
                         if (newQuestionText) dcardSetLS(DCARD_LS_KEYS.pendingQuestion, newQuestionText);
@@ -6212,7 +6709,7 @@
             } else if (404 === res.status) {
                 // אותו תיקון כמו ב-runCardAI למעלה (timeout אמיתי - הסשן
                 // כבר נמחק ע"י cleanup_old_sessions אחרי 2 שעות חוסר פעילות).
-                appendErrorBanner('חלף זמן ארוך מדי ללא פעילות אז אני סוגר את השיחה ומזמין אותך לדבר שוב כשיהיה לך פנאי.');
+                appendErrorBanner(kbT('common.sessionTimedOut'));
                 lockChatInput();
             } else {
                 // סעיף 3.5: שורת התראה עם "ניסיון חוזר" - שולח שוב בדיוק
@@ -6233,7 +6730,7 @@
                 // מפורש בתוך ההודעה שלו) - עדיין נועלים את תיבת הכתיבה.
                 lockChatInput();
             } else if (isFinalTurn) {
-                lockChatInput('הגעת למקסימום השאלות לקריאה זו. לקריאה חדשה לחץ על הכפתור למטה.');
+                lockChatInput(kbT('reading.maxQuestions'));
             }
         }
     });
@@ -6333,10 +6830,10 @@
 
     function kbOpenEndSessionModal() {
         const isFemale = 'female' === userGender;
-        kbEndSessionTitle.textContent = (isFemale ? userName + ', את רוצה לסיים את השיחה עכשיו?' : userName + ', אתה רוצה לסיים את השיחה עכשיו?');
+        kbEndSessionTitle.textContent = kbT('endSession.title', { name: userName }, isFemale ? 'female' : 'male');
         kbEndSessionExplain.textContent = (isFemale
-            ? 'השיחה לא נשמרת אצלנו. אם תרצי לחזור אליה, אפשר לשלוח אותה קודם למייל.'
-            : 'השיחה לא נשמרת אצלנו. אם תרצה לחזור אליה, אפשר לשלוח אותה קודם למייל.');
+            ? kbT('endSession.text', null, 'female')
+            : kbT('endSession.text', null, 'male'));
         kbEndSessionModal.hidden = false;
         kbEndSessionCancelBtn.focus();
     }
@@ -6382,8 +6879,8 @@
         const lastCardSrc = lastCardImg ? lastCardImg.src : '';
         cardReaderApp.innerHTML =
             '<div style="text-align:center; padding: 40px 20px;">' +
-            (lastCardSrc ? '<img src="' + lastCardSrc + '" alt="קלף אחרון שנשלף" style="max-width:220px; width:100%; height:auto; border-radius:12px; margin-bottom:20px;" />' : '') +
-            '<h3>תודה לך. אשמח שנתראה בקרוב.</h3>' +
+            (lastCardSrc ? '<img src="' + lastCardSrc + '" alt="' + kbT('reading.lastCardAlt') + '" style="max-width:220px; width:100%; height:auto; border-radius:12px; margin-bottom:20px;" />' : '') +
+            '<h3>' + kbT('reading.goodbye') + '</h3>' +
             '</div>';
 
         // תיקון "מסך תקוע": מסך הסיום לעיל הושאר פתוח לצמיתות קודם, בלי
@@ -6455,7 +6952,7 @@
     kbFeedbackRatingBtns.high.addEventListener('click', function () { kbSetFeedbackRating('high'); });
 
     function kbOpenFeedbackModal() {
-        kbFeedbackTitle.textContent = 'נשמח לשמוע ממך, ' + userName;
+        kbFeedbackTitle.textContent = kbT('feedback.title', { name: userName });
         kbSetFeedbackRating(null);
         kbFeedbackText.value = '';
         kbHideAlertBanner('kb-feedback-send-error');
@@ -6493,7 +6990,7 @@
             kbCloseFeedbackModal();
         }).catch(function (err) {
             console.warn('[DCard Feedback] macro feedback failed to send:', err);
-            kbShowAlertBanner(kbFeedbackText, 'kb-feedback-send-error', 'המשוב לא נשלח בגלל תקלה בחיבור.', function () {
+            kbShowAlertBanner(kbFeedbackText, 'kb-feedback-send-error', kbT('feedback.sendError'), function () {
                 kbFeedbackSubmit.click();
             });
         }).finally(function () {
@@ -6524,8 +7021,8 @@
     // כמו בחלון ההרשמה.
     function kbOpenEmailModal() {
         kbEmailExplain.textContent = ( 'female' === userGender )
-            ? 'נשלח אלייך עותק של השאלה, הקלפים שיצאו והשיחה כולה, כדי שתוכלי לחזור אליה מתי שתרצי.'
-            : 'נשלח אליך עותק של השאלה, הקלפים שיצאו והשיחה כולה, כדי שתוכל לחזור אליה מתי שתרצה.';
+            ? kbT('email.explain', null, 'female')
+            : kbT('email.explain', null, 'male');
         const knownEmail = dcardGetLS(DCARD_LS_KEYS.email) || '';
         if (knownEmail) {
             kbEmailKnownAddress.textContent = knownEmail;
@@ -6568,7 +7065,7 @@
         const email = usingFallback ? kbEmailInput.value.trim() : (dcardGetLS(DCARD_LS_KEYS.email) || '');
         if (!EMAIL_REGEX.test(email)) {
             if (usingFallback) {
-                kbShowFieldError(kbEmailInput, kbEmailFieldError, 'הכתובת לא נראית תקינה. כדאי לבדוק שאין רווחים ושיש @');
+                kbShowFieldError(kbEmailInput, kbEmailFieldError, kbT('email.invalid'));
             }
             return;
         }
@@ -6591,15 +7088,15 @@
             const data = await res.json();
             if (data.emailSent) {
                 // עדכון §6.7: "העותק בדרך אל {מייל}" - לא נוסח כללי.
-                kbEmailSuccessText.textContent = 'העותק בדרך אל ' + email + '. אם הוא לא מגיע תוך כמה דקות, כדאי לבדוק גם בתיקיית הספאם.';
+                kbEmailSuccessText.textContent = kbT('email.successText', { email: email });
                 kbEmailFormState.style.display = 'none';
                 kbEmailSuccessState.style.display = '';
                 kbEmailBackToChat.focus();
             } else {
-                kbShowAlertBanner(usingFallback ? kbEmailInput : kbEmailKnownRow, 'kb-email-send-error', 'המייל לא נשלח בגלל תקלה בחיבור.', function () { kbEmailSubmit.click(); });
+                kbShowAlertBanner(usingFallback ? kbEmailInput : kbEmailKnownRow, 'kb-email-send-error', kbT('email.sendError'), function () { kbEmailSubmit.click(); });
             }
         } catch (e) {
-            kbShowAlertBanner(usingFallback ? kbEmailInput : kbEmailKnownRow, 'kb-email-send-error', 'המייל לא נשלח בגלל תקלה בחיבור.', function () { kbEmailSubmit.click(); });
+            kbShowAlertBanner(usingFallback ? kbEmailInput : kbEmailKnownRow, 'kb-email-send-error', kbT('email.sendError'), function () { kbEmailSubmit.click(); });
         } finally {
             kbEmailSubmit.disabled = false;
         }
@@ -6626,8 +7123,8 @@
     let kbContactSubjectSuffix = '';
     function kbOpenContactModal(prefillMessage, subjectSuffix) {
         kbContactText.textContent = ( 'female' === userGender )
-            ? 'שאלה, הצעה או משהו שלא עבד כמו שצריך? נשמח לשמוע, ונחזור אלייך במייל.'
-            : 'שאלה, הצעה או משהו שלא עבד כמו שצריך? נשמח לשמוע, ונחזור אליך במייל.';
+            ? kbT('contact.intro', null, 'female')
+            : kbT('contact.intro', null, 'male');
         kbContactEmail.value = dcardGetLS(DCARD_LS_KEYS.email) || '';
         kbContactTextField.value = prefillMessage || '';
         kbContactSubjectSuffix = subjectSuffix || '';
@@ -6652,11 +7149,11 @@
         const email = kbContactEmail.value.trim();
         const message = kbContactTextField.value.trim();
         if (!EMAIL_REGEX.test(email)) {
-            kbShowFieldError(kbContactEmail, kbContactEmailError, 'הכתובת לא נראית תקינה. כדאי לבדוק שוב.');
+            kbShowFieldError(kbContactEmail, kbContactEmailError, kbT('common.invalidEmail'));
             return;
         }
         if (!message) {
-            kbShowFieldError(kbContactTextField, kbContactTextError, 'אפשר לכתוב כמה מילים על מה שקרה.');
+            kbShowFieldError(kbContactTextField, kbContactTextError, kbT('contact.messageError'));
             return;
         }
         kbClearFieldError(kbContactEmail, kbContactEmailError);
@@ -6675,17 +7172,17 @@
             });
             const data = await res.json();
             if (!data || !data.success) {
-                kbShowAlertBanner(kbContactTextField, 'kb-contact-send-error', 'ההודעה לא נשלחה בגלל תקלה בחיבור.', function () { kbContactSubmit.click(); });
+                kbShowAlertBanner(kbContactTextField, 'kb-contact-send-error', kbT('contact.sendError'), function () { kbContactSubmit.click(); });
                 return;
             }
             kbContactSuccessText.textContent = ( 'female' === userGender )
-                ? 'תודה, ' + userName + '. נחזור אלייך לכתובת ' + email + '.'
-                : 'תודה, ' + userName + '. נחזור אליך לכתובת ' + email + '.';
+                ? kbT('contact.successText', { name: userName, email: email }, 'female')
+                : kbT('contact.successText', { name: userName, email: email }, 'male');
             kbContactFormState.style.display = 'none';
             kbContactSuccessState.style.display = '';
             kbContactCloseSuccess.focus();
         } catch (e) {
-            kbShowAlertBanner(kbContactTextField, 'kb-contact-send-error', 'ההודעה לא נשלחה בגלל תקלה בחיבור.', function () { kbContactSubmit.click(); });
+            kbShowAlertBanner(kbContactTextField, 'kb-contact-send-error', kbT('contact.sendError'), function () { kbContactSubmit.click(); });
         } finally {
             kbContactSubmit.disabled = false;
         }
