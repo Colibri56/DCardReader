@@ -1903,6 +1903,21 @@
         </div>
     </div>
 
+    <!-- חלון "התשלום שלך מתעדכן" (§7.2ג): תשלום ממתין בשרת, והשיחה האחת
+         חינם כבר נוצלה - לא מתחילים שליפה שהשרת ידחה. בודק כל 5 שניות
+         (kbWaitForPlanUpdate); כשהמסלול מתעדכן ממשיך לבד לערבוב עם אותה
+         שאלה. אחרי 3 דקות: הודעת "לוקח יותר מהרגיל" + [כתבו לנו]. -->
+    <div id="kb-payment-wait-modal" class="kb-modal-scrim" hidden>
+        <div class="kb-modal" role="dialog" aria-modal="true" aria-describedby="kb-payment-wait-text">
+            <div class="kb-modal-handle"></div>
+            <div class="dcard-typing-dots stage-vertical" id="kb-payment-wait-dots" style="display:flex;justify-content:center;margin:8px 0 12px;" aria-hidden="true"><span></span><span></span><span></span></div>
+            <p class="kb-modal-text" id="kb-payment-wait-text" role="status" aria-live="polite" style="text-align:center;color:var(--ink);"></p>
+            <div class="kb-modal-actions">
+                <button type="button" class="kb-btn kb-btn--quiet" id="kb-payment-wait-close" style="align-self:center;" data-kb-text="common.close"></button>
+            </div>
+        </div>
+    </div>
+
     <!-- הודעה שקטה, לא-חוסמת (לא modal-scrim בכוונה - אין רקע כהה ואי אפשר
          לסגור בטעות שום דבר אחר): "מסלול X פעיל" אחרי שהעדכון השקט ברקע
          זיהה שהתשלום אושר (ר' kbQuietPlanPoll), וגם ההודעה ל"התשלום הקודם
@@ -2330,7 +2345,7 @@
     // מוצג בקטן ואפור בתחתית תפריט ה-☰ (kb-version-marker), ונכתב גם
     // ל-console בכל טעינת עמוד - כדי שאפשר לוודא מהר, גם בלי לפתוח
     // DevTools, שגרסת ה-staging שנבדקת היא באמת זו שהודבקה לאחרונה.
-    const KB_VERSION = '2026-11-30 16:00';
+    const KB_VERSION = '2026-12-01 12:00';
     console.log('[DCard] KB_VERSION =', KB_VERSION);
 
     // ============================================================
@@ -2538,7 +2553,7 @@
             intro3: 'בניתי שלושה מסלולים, ורק צריך לבחור את המתאים לך ביותר.', // פסקה 3
             plansTitle: 'המסלולים לבחירתך',
             planPrice: '<strong>{price} ₪</strong> לחודש', // HTML - המחיר בכל שורת מסלול
-            planCounts: '{msg} קבלת מסרים · {chat} דיאלוגים מכוונים', // השורה השנייה בכל מסלול
+            planCounts: '{msg} קבלת מסרים · {chat} דיאלוג מכוון', // השורה השנייה בכל מסלול
             renewNote: 'המכסה מתחדשת בכל חודש.', // מתחת לרשימה
             loadingPlans: 'טוען מסלולים…',
             plansError: 'לא הצלחנו לטעון את המסלולים כרגע.', // לפני הקישור "ניסיון חוזר"
@@ -2552,6 +2567,8 @@
             pendingToast: 'התשלום הקודם עדיין בטיפול. אפשר להמשיך להשתמש, ונעדכן ברגע שהוא יאושר.', // הודעה קופצת
             thankyouTitle: 'תודה, {name}! התשלום התקבל. מעדכנים את הנתונים וכבר ממשיכים.', // חלון קצר אחרי החזרה מקארדקום
             thankyouContinue: 'המשך',
+            waitText: 'התשלום שלך מתעדכן אצלנו, זה לוקח בדרך כלל עד דקה. נמשיך אוטומטית ברגע שיתעדכן.', // חלון ההמתנה: תשלום ממתין והשיחה האחת חינם כבר נוצלה, עם סימן טעינה
+            waitSlow: 'זה לוקח יותר מהרגיל. אפשר לנסות שוב בעוד כמה דקות, או <a href="#" data-kb-contact>כתבו לנו</a>.', // HTML - אותו חלון, אחרי 3 דקות בלי עדכון. data-kb-contact = הקישור שפותח "כתבו לנו"
             planActiveToast: 'מסלול {plan} פעיל', // הודעה קופצת כשהתשלום אושר
             testModeBadge: 'מצב בדיקות: תשלום כבוי' // תווית למנהל בלבד בפינת המסך
         },
@@ -2609,12 +2626,14 @@
             planTitle: 'המסלול שלי',        // כותרת החלק הראשון
             guestPlan: 'אורח',              // שם המסלול למשתמש בחינם
             planName: 'מסלול {plan}',       // שם המסלול בכרטיס
+            pendingPlan: 'התשלום התקבל, המסלול שלך מתעדכן. זה לוקח בדרך כלל עד דקה.', // בכרטיס המסלול, בזמן תשלום ממתין (במקום "אורח"), עם סימן טעינה
+            pendingSlow: 'זה לוקח יותר מהרגיל. אם המסלול לא יתעדכן בקרוב, <a href="#" data-kb-contact>כתבו לנו</a>.', // HTML - אחרי 3 דקות בלי עדכון. data-kb-contact = הקישור שפותח "כתבו לנו"
             cancelledTag: 'בוטל · פעיל עד {date}', // התגית בכרטיס אחרי ביטול
             nextBill: 'החיוב הבא: {date}',  // בכרטיס, במנוי פעיל
             perMonth: 'לחודש',              // מתחת למחיר בכרטיס
             usageTitle: 'השימוש החודש',     // מעל שני הפסים
-            usageMsg: 'קבלות מסר',          // הפס הראשון
-            usageChat: 'דיאלוגים מכוונים',  // הפס השני
+            usageMsg: 'קבלת מסר',          // הפס הראשון
+            usageChat: 'דיאלוג מכוון',  // הפס השני
             usageOf: '{used} מתוך {quota}', // ליד כל פס
             cancelledNote: {                // השורה מתחת לכרטיס אחרי ביטול
                 male: 'המנוי בוטל. אפשר להמשיך להשתמש עד {date}, ולא יהיו חיובים נוספים. אישור נשלח אליך במייל.',
@@ -2716,17 +2735,17 @@
 
         // ---- חלון "נוצלו" למנוי פעיל (§7.2ה) ----
         quota: {
-            title: '{name}, {what} לחודש הזה נוצלו', // הכותרת
-            whatBoth: 'השימושים',           // {what} כששני הסוגים נוצלו
-            whatChat: 'הדיאלוגים המכוונים', // {what} כשנוצלו הדיאלוגים
-            whatMsg: 'קבלות המסר',          // {what} כשנוצלו קבלות המסר
+            title: '{name}, {what} החודש נגמרו',          // הכותרת
+            whatBoth: 'כל הקרדיטים',                      // כשנגמרו שני הסוגים
+		    whatChat: 'הקרדיטים לדיאלוג מכוון',            // כשנגמרו הדיאלוגים
+		    whatMsg: 'הקרדיטים לקבלת מסר',                // כשנגמרו קבלות המסר
             remaining: 'במסלול {plan} נותרו לך החודש: ', // לפני המספרים המודגשים
-            remainingCounts: '{msg} קבלות מסר · {chat} דיאלוגים מכוונים', // מודגש
+            remainingCounts: '{msg} קבלת מסר · {chat} דיאלוג מכוון', // מודגש
             renews: ' המכסה מתחדשת ב־{date}.',
             continueWith: 'המשך עם {mode}', // כפתור, כשנשאר מהסוג השני
             modeChat: 'דיאלוג מכוון',
             modeMsg: 'קבלת מסר',
-            upgradeLine: 'רוצה להמשיך כבר עכשיו? במסלול {plan} יש {msg} קבלות מסר ו־{chat} דיאלוגים בחודש.', // מעל כפתור השדרוג
+            upgradeLine: 'רוצה להמשיך כבר עכשיו? במסלול {plan} יש {msg} קבלת מסר ו־{chat} דיאלוג מכוון בחודש.', // מעל כפתור השדרוג
             upgradeButton: 'שדרוג למסלול {plan} · {price} ₪ לחודש', // הכפתור הראשי
             upgradeContactMessage: 'אשמח לשדרג למסלול {plan}.', // ההודעה שממולאת מראש ב"כתבו לנו"
             upgradeContactSubject: 'החלפת מסלול',
@@ -3318,6 +3337,13 @@
             }
         }
         const plan = ( data && data.success ) ? data.current_plan : '';
+        // §7.2ג: "נגמרו הקרדיטים" בזמן תשלום ממתין (למשל השליפה נדחתה אחרי
+        // שהשיחה האחת חינם נוצלה) - חלון "התשלום שלך מתעדכן", לא חלון
+        // התשלום/הודעת "התשלום הקודם עדיין בטיפול".
+        if (data && data.success && data.payment_pending) {
+            kbOpenPaymentWaitModal(null);
+            return;
+        }
         if (!plan || 'free' === plan || 'cancelled' === plan) {
             kbHandleCreditsExhausted(anchorEl);
             return;
@@ -3482,6 +3508,96 @@
         tick();
     }
 
+    // §7.2ג: מנגנון ההמתנה המשותף לעדכון המסלול - משמש גם את חלון "התשלום
+    // שלך מתעדכן" (kbOpenPaymentWaitModal) וגם את כרטיס המסלול ב"האזור שלי"
+    // (kbStartAccountPlanWait). בודק /account/status כל 5 שניות; "התעדכן" =
+    // payment_pending כבר false (ה-IPN ניקה את הדגל, ר' clear_payment_pending).
+    // אחרי 3 דקות מפסיק ומפעיל את onSlow. מחזיר פונקציית עצירה.
+    const KB_PLAN_WAIT_INTERVAL_MS = 5000;
+    const KB_PLAN_WAIT_SLOW_MS = 3 * 60 * 1000;
+    function kbWaitForPlanUpdate(onUpdated, onSlow) {
+        const startedAt = Date.now();
+        let stopped = false;
+        let timer = null;
+        const tick = async function () {
+            if (stopped) return;
+            try {
+                const res = await dcardFetch('/wp-json/dcard/v1/account/status?_=' + Date.now(), { method: 'GET', headers: dcardHeaders(), cache: 'no-store' });
+                const data = await res.json();
+                if (stopped) return;
+                if (data && data.success) {
+                    kbPaymentPendingActive = !!data.payment_pending;
+                    if (!data.payment_pending) {
+                        stopped = true;
+                        onUpdated(data);
+                        return;
+                    }
+                }
+            } catch (err) {
+                console.warn('[DCard Payment] kbWaitForPlanUpdate tick failed (non-fatal):', err);
+            }
+            if (stopped) return;
+            if (Date.now() - startedAt >= KB_PLAN_WAIT_SLOW_MS) {
+                stopped = true;
+                onSlow();
+                return;
+            }
+            timer = setTimeout(tick, KB_PLAN_WAIT_INTERVAL_MS);
+        };
+        timer = setTimeout(tick, KB_PLAN_WAIT_INTERVAL_MS);
+        return function () {
+            stopped = true;
+            if (timer) clearTimeout(timer);
+        };
+    }
+
+    // קישור "כתבו לנו" בתוך טקסט HTML מ-KB_TEXTS (<a data-kb-contact>).
+    function kbBindContactLinks(container, beforeOpen) {
+        container.querySelectorAll('[data-kb-contact]').forEach(function (a) {
+            a.addEventListener('click', function (e) {
+                e.preventDefault();
+                if (beforeOpen) beforeOpen();
+                kbOpenContactModal();
+            });
+        });
+    }
+
+    // §7.2ג: חלון "התשלום שלך מתעדכן" - תשלום ממתין והשיחה האחת חינם כבר
+    // נוצלה. onUpdated - ההמשך (ערבוב עם אותה שאלה) ברגע שהמסלול התעדכן.
+    const kbPaymentWaitModal = document.getElementById('kb-payment-wait-modal');
+    const kbPaymentWaitText = document.getElementById('kb-payment-wait-text');
+    const kbPaymentWaitDots = document.getElementById('kb-payment-wait-dots');
+    const kbPaymentWaitClose = document.getElementById('kb-payment-wait-close');
+    let kbPaymentWaitStop = null;
+    function kbClosePaymentWaitModal() {
+        kbPaymentWaitModal.hidden = true;
+        if (kbPaymentWaitStop) {
+            kbPaymentWaitStop();
+            kbPaymentWaitStop = null;
+        }
+    }
+    function kbOpenPaymentWaitModal(onUpdated) {
+        if (!kbPaymentWaitModal.hidden) return;
+        kbPaymentWaitText.textContent = kbT('payment.waitText');
+        kbPaymentWaitDots.style.display = 'flex';
+        kbPaymentWaitModal.hidden = false;
+        kbPaymentWaitClose.focus();
+        kbPaymentWaitStop = kbWaitForPlanUpdate(function (data) {
+            kbPaymentWaitStop = null;
+            kbPaymentWaitModal.hidden = true;
+            if (onUpdated) onUpdated(data);
+        }, function () {
+            kbPaymentWaitStop = null;
+            kbPaymentWaitDots.style.display = 'none';
+            kbPaymentWaitText.innerHTML = kbT('payment.waitSlow');
+            kbBindContactLinks(kbPaymentWaitText, kbClosePaymentWaitModal);
+        });
+    }
+    kbPaymentWaitClose.addEventListener('click', kbClosePaymentWaitModal);
+    kbPaymentWaitModal.addEventListener('click', function (e) {
+        if (e.target === kbPaymentWaitModal) kbClosePaymentWaitModal();
+    });
+
     // נשאר כמו שהיה (ר' §7.2ג הישן) - מייל מנהל אם 5 הדקות חלפו בלי
     // שה-IPN עדכן את המסלול, פעם אחת בטעינת עמוד זו.
     let kbPaymentDelayEmailSent = false;
@@ -3573,8 +3689,18 @@
             // האכיפה/הצריכה החד-פעמית בפועל היא ב-DCard_Users::
             // has_credits_or_pending_pass (session_card_selected_inner) -
             // כאן רק לא חוסמים מראש בצד הלקוח.
+            // §7.2ג: אם השיחה האחת חינם כבר נוצלה - השרת ידחה את השליפה,
+            // אז לא מתחילים לערבב. חלון "התשלום שלך מתעדכן", ובעדכון המסלול
+            // ממשיכים לבד לערבוב עם אותה שאלה (בדיקת קרדיטים מחדש קודם).
             if (data.payment_pending) {
-                return true;
+                if (!data.pending_pass_used) return true;
+                kbOpenPaymentWaitModal(function () {
+                    if (pathChosen) return;
+                    kbHasCreditsOrHandleExhausted(mode, triggerBtn, anchorEl).then(function (ok) {
+                        if (ok && !pathChosen) kbProceedWithPath(mode, triggerBtn);
+                    });
+                });
+                return false;
             }
 
             kbHandleCreditsExhaustedForMode(mode, anchorEl || triggerBtn, data); // §7.2ה
@@ -4330,7 +4456,37 @@
 
     let kbAccountCurrentData = null;
 
+    let kbAccountPlanWaitStop = null;
+    function kbStopAccountPlanWait() {
+        if (kbAccountPlanWaitStop) {
+            kbAccountPlanWaitStop();
+            kbAccountPlanWaitStop = null;
+        }
+    }
+    function kbStartAccountPlanWait() {
+        kbStopAccountPlanWait();
+        kbAccountPlanWaitStop = kbWaitForPlanUpdate(async function (data) {
+            kbAccountPlanWaitStop = null;
+            if (kbAccountScreen.hidden) return;
+            await kbLoadAccountDetails();
+            const plan = data.current_plan;
+            if (plan && 'free' !== plan && 'cancelled' !== plan) {
+                kbShowToast(kbT('payment.planActiveToast', { plan: data.plan_label || '' }));
+            }
+        }, function () {
+            kbAccountPlanWaitStop = null;
+            const dots = document.getElementById('kb-account-pending-dots');
+            const text = document.getElementById('kb-account-pending-text');
+            if (dots) dots.style.display = 'none';
+            if (text) {
+                text.innerHTML = kbT('account.pendingSlow');
+                kbBindContactLinks(text, kbCloseAccountScreen);
+            }
+        });
+    }
+
     async function kbLoadAccountDetails() {
+        kbStopAccountPlanWait();
         kbAccountPlanCard.innerHTML = '<p class="kb-modal-text">' + kbT('common.loading') + '</p>';
         kbAccountTransactions.innerHTML = '<p class="kb-modal-text">' + kbT('common.loading') + '</p>';
         kbAccountCancelLink.style.display = 'none';
@@ -4418,6 +4574,21 @@
             kbAccountRenewBtn.style.display = data.can_self_renew ? '' : 'none';
             kbAccountRenewManual.style.display = data.renew_manual ? '' : 'none';
 
+            // §6.11/§7.2ג: תשלום ממתין - במקום כרטיס המסלול (למשל "אורח"),
+            // "התשלום התקבל, המסלול שלך מתעדכן" עם סימן טעינה, ובדיקה כל 5
+            // שניות (אותו מנגנון כמו חלון ההמתנה). בעדכון - המסלול החדש
+            // ו"מסלול {X} פעיל".
+            if (data.payment_pending) {
+                kbAccountPlanCard.innerHTML = '<div style="display:flex;flex-direction:column;gap:10px;align-items:flex-start;">' +
+                    '<div class="dcard-typing-dots stage-vertical" id="kb-account-pending-dots" aria-hidden="true"><span></span><span></span><span></span></div>' +
+                    '<p id="kb-account-pending-text" role="status" aria-live="polite" style="margin:0;font-size:15px;line-height:1.6;color:var(--ink);">' + kbT('account.pendingPlan') + '</p>' +
+                    '</div>';
+                kbAccountCancelLink.style.display = 'none';
+                kbAccountRenewBtn.style.display = 'none';
+                kbAccountRenewManual.style.display = 'none';
+                kbStartAccountPlanWait();
+            }
+
             // חלק 2: הפרטים שלי
             kbAccountName.value = data.name || '';
             kbAccountGenderMale.checked = ('male' === data.gender);
@@ -4461,6 +4632,7 @@
         }
     }
     function kbCloseAccountScreen() {
+        kbStopAccountPlanWait();
         kbAccountScreen.hidden = true;
     }
     // הגנה נוספת, חד-פעמית בטעינת העמוד: אם המסך נשאר פתוח ממצב קודם

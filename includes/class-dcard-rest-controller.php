@@ -2398,6 +2398,10 @@ class DCard_REST_Controller {
 			// חינם" שכבר נוצלה. הלקוח (kbHasCreditsOrHandleExhausted/
 			// kbOpenPaymentModal/kbQuietPlanPoll) נשען אך ורק על השדה הזה.
 			'payment_pending'     => DCard_Users::is_payment_pending_fresh( $user ),
+			// "השיחה האחת חינם" בזמן תשלום ממתין כבר נוצלה (ר' has_credits_or_
+			// pending_pass) - הפרונט לא מתחיל שליפה שהשרת ידחה, אלא פותח
+			// את חלון "התשלום שלך מתעדכן" (kb-payment-wait-modal).
+			'pending_pass_used'   => ! empty( $user['payment_pending_used'] ),
 		), 200 );
 
 		// תיקון (21.11, נבדק בפועל ב-Cloudflare עם curl/fetch - cf-cache-
@@ -2470,6 +2474,7 @@ class DCard_REST_Controller {
 			'renew_manual'         => $this->is_cancelled_still_active( $user ) && ! $this->can_self_renew( $user ),
 			'transactions'         => $transactions,
 			'payment_pending'      => DCard_Users::is_payment_pending_fresh( $user ),
+			'pending_pass_used'    => ! empty( $user['payment_pending_used'] ),
 		), 200 );
 	}
 

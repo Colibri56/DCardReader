@@ -10,6 +10,57 @@
 2. **שינוי מייל עצמי** - כרגע בעמוד "האזור שלי" המייל לקריאה בלבד, עם
    "לשינוי כתובת המייל, [כתבו לנו]". לבנות ביחד עם הכניסה בקוד למעלה.
 3. **החלפת מסלול עצמית** - כרגע "רוצה להחליף מסלול? [כתבו לנו]" בלבד.
+4. **עמוד תשלום אישי לכל תשלום (LowProfile/Create) + בדיקה פעילה בחזרה**
+
+   **היום:** עמוד תשלום קבוע אחד בקארדקום (`cardcomPaymentUrl`), עם
+   `?ReturnValue={userId}`. בחירת המסלול נעשית בעמוד של קארדקום (רדיו), והמסלול
+   מתעדכן רק כשה-IPN מגיע (זיהוי לפי ProductID). עד שה-IPN מגיע המשתמש מחכה
+   (דגל payment_pending, חלון "התשלום שלך מתעדכן", §7.2ג).
+
+   **המטרה:**
+   - לכל תשלום ליצור עמוד אישי דרך `POST /api/v11/LowProfile/Create` מהשרת.
+   - זיהוי לפי `ReturnValue=userId`.
+   - בחירת המסלול בחלון שלנו (חלון ההצטרפות, §6.10.2). השרת קובע את הסכום והמוצר.
+   - המייל ממולא מראש.
+   - אפשרות להציג את העמוד ב-iframe במקום ניווט החוצה.
+   - **בדיקה פעילה בחזרה:** הדף שולח את ה-LowProfileId לשרת, והשרת קורא ל-GetLpResult
+     ומעדכן את המסלול מיד.
+   - ה-IPN נשאר כגיבוי.
+
+   **ממצאים מ-swagger v11** (`https://secure.cardcom.solutions/swagger/v11/swagger.json`,
+   נבדק 1.12.2026. חלק משמות השדות מסיכום ולא מהקובץ המלא - לאמת לפני יישום):
+   - `POST /api/v11/LowProfile/GetLpResult`:
+     - בקשה: `TerminalNumber`, `ApiName`, `LowProfileId` (guid). בלי סיסמה.
+     - תשובה:
+       - `ResponseCode`: 0 = הצלחה.
+       - `Description`.
+       - `TranzactionId`.
+       - `ReturnValue`: לוודא שהעסקה שייכת למשתמש.
+       - `TranzactionInfo` (מסוג `TransactionInfo`): `Amount`, `CreateDate`, `CardOwnerEmail`, `DocumentNumber`, `DocumentUrl`, `CustomFields`, `IsRefund` ועוד.
+       - `DocumentInfo`, `TokenInfo`.
+       - `PendingReason`: קודים 5117/5118/5119 כשהעסקה עדיין בהמתנה.
+     - **אין ProductID בתשובה.** אבל אם הסכום והמוצר נקבעים אצלנו ב-Create, ממילא
+       יודעים מה נקנה. אפשר לשמור את המסלול לפי LowProfileId בצד שלנו לפני
+       הניווט, או להעביר אותו בשדה מותאם.
+     - `DocumentNumber` הוא אותו מספר חשבונית שה-IPN משתמש בו
+       (`ExtReadInvoiceHead_InvoiceNumber`), כך ש-`DCard_Transactions::record_if_new`
+       ימנע כפילות בין הבדיקה הפעילה ל-IPN. לוודא בבדיקה אמיתית.
+   - `POST /api/v11/Transactions/GetTransactionInfoById` (לפי `InternalDealNumber`):
+     - דורש `TerminalNumber`, `UserName` ו-`UserPassword` (משתמש web-service נפרד).
+     - מחזיר רשימת `ExtShvaParams`: `Sum36`, `DealDate`, `CardOwnerName`, `CustomFields`, `Status1` ועוד.
+     - **בלי** ProductID, חשבונית, `ResponseCode` ומייל, ולכן לא מתאים לזיהוי מסלול.
+   - אין חיפוש לפי `TranzactionId`.
+   - `POST /api/v11/Transactions/ListTransactions`:
+     - דורש `ApiName`, `ApiPassword`, `FromDate`/`ToDate` (DDMMYYYY), `Page` ו-`Page_size` (10-2000).
+     - אופציונליים: `TranStatus`, `LimitForTerminal`.
+     - מחזיר רשימת `TransactionInfo`. שימושי להתאמה (reconciliation) תקופתית, לא לחזרה מתשלום.
+   - `Documents/GetReport` (לפי טווח תאריכים) מחזיר מסמכים, אולי עם שורות
+     מוצר. לא נבדק.
+   - פרטי גישה (ApiName/ApiPassword/UserPassword) - רק ב-.env.
+
+   **לפני יישום:** לבדוק את מבנה `LowProfile/Create` (סכום, מוצרים/מסמך,
+   SuccessRedirectUrl, מילוי מייל, iframe), ובדיקת תשלום אמיתית שמוודאת
+   ש-DocumentNumber ב-GetLpResult שווה ל-InvoiceNumber ב-IPN.
 
 ## אימות בעלות על כתובת מייל - לפני שהתשלומים עולים לאוויר
 כרגע (6.10.1) ההרשמה מקבלת כל כתובת מייל בלי שום אימות (לא קוד, לא לינק).
