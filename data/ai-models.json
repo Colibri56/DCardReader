@@ -31,7 +31,9 @@
     "provider": "claude",
     "verified": true,
     "input_price_per_million": 2,
-    "output_price_per_million": 10
+    "output_price_per_million": 10,
+    "cache_read_price_per_million": 0.1,
+    "cache_write_price_per_million": 2.5
   },
   {
     "id": "claude-haiku-5-5",

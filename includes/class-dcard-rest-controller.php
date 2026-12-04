@@ -111,7 +111,7 @@ class DCard_REST_Controller {
 	const FINAL_TURN_INSTRUCTION = 'הנחיה זו גוברת על תהליך השיחה הרגיל שבסעיף 5, לתשובה הזו בלבד: זו ההודעה האחרונה שהמשתמש יכול לשלוח בשיחה הזו - מיד אחרי התשובה שלך תיבת הכתיבה אצלו נסגרת, ואין לו שום דרך להגיב או להמשיך. אל תשאל שום שאלת המשך ואל תפתח כיוון חדש. אסור שיופיע בתשובה סימן שאלה (?) ולו אחד. תן סיכום חם, סוגר ומעצים: אסוף את מה שעלה בשיחה הזו ביחס לשאלה המקורית של המשתמש לכדי תובנה או כיוון ברור אחד, והבא את הקריאה לסיום נעים. זו חתימה, לא פתיחה להמשך.';
 
 	// Hard server-side backstop for the "חוק עצירת הלולאה" rule in
-	// agent-brain-instructions.md שלב ו' (max 2-4 reflection turns per card).
+	// agent-brain-instructions.md שלב ו' (max 3 reflection turns per card).
 	// The model is asked to self-count that from a message window that's
 	// capped at the last 6 entries (recent_messages() below) - not reliable
 	// once a card's reflection runs long, so this doesn't rely on the model
@@ -122,13 +122,13 @@ class DCard_REST_Controller {
 	// must keep firing on every turn from the cap onward, not just once,
 	// otherwise a model that doesn't fully comply on the capping turn could
 	// keep the loop going indefinitely on the next one.
-	const CARD_TURN_CAP = 4;
+	const CARD_TURN_CAP = 3;
 	// עודכן (התבקש: "הדיאלוג נסגר מוקדם מדי") - התקרה כבר לא מכריחה סיכום
 	// וסגירה. היא רק עוצרת העמקה סביב הקלף: מהמינימום ומעלה (ר'
 	// DCard_Quotas::get_min_turns_before_summary) הקורא מציע סיכום
 	// (suggest_summary) והמשתמש מחליט; מתחת למינימום הוא עובר לזווית אחרת.
-	const CARD_TURN_CAP_INSTRUCTION = 'הנחיה זו גוברת על תהליך השיחה הרגיל שבסעיף 5, לתשובה הזו בלבד: הגעת למגבלת השרת של 4 תורות עיבוד סביב הקלף הנוכחי ("חוק עצירת הלולאה" בשלב ו׳). אסור להמשיך לשאול או להעמיק יותר סביב הקלף הזה, ואסור לסגור את השיחה בעצמך (end_session חייב להיות false, אלא אם המשתמש ביקש במפורש לסיים). כתוב משקף קצר וחם של מה שעלה, בלי שום שאלה ובלי סימן שאלה (?), והחזר suggest_summary: true ו-suggest_summary_reason: "direction". האתר מוסיף בעצמו את שאלת ההצעה ואת הכפתורים "לסכם"/"להמשיך" - אל תכתוב אותם ואל תכתוב "סיכמתי".';
-	const CARD_TURN_CAP_NEW_ANGLE_INSTRUCTION = 'הנחיה זו גוברת על תהליך השיחה הרגיל שבסעיף 5, לתשובה הזו בלבד: הגעת למגבלת השרת של 4 תורות עיבוד סביב הקלף הנוכחי ("חוק עצירת הלולאה" בשלב ו׳). אסור להמשיך להעמיק באותה זווית סביב הקלף הזה. עבור לזווית אחרת: שאלה פתוחה אחת שמחברת את מה שעלה אל החיים של המשתמש או אל השאלה המקורית שלו (או, אם נשלפו פחות מ-3 קלפים והדבר מתאים, הצעה לקלף נוסף). עדיין אסור לסכם, לסגור או להציע לסכם: end_session: false ו-suggest_summary: false. חריגים כמו בהנחיית הסיכום: בקשה מפורשת של המשתמש לסיים, או משתמש תקוע.';
+	const CARD_TURN_CAP_INSTRUCTION = 'הנחיה זו גוברת על תהליך השיחה הרגיל שבסעיף 5, לתשובה הזו בלבד: הגעת למגבלת השרת של 3 תורות עיבוד סביב הקלף הנוכחי ("חוק עצירת הלולאה" בשלב ו׳). אסור להמשיך לשאול או להעמיק יותר סביב הקלף הזה, ואסור לסגור את השיחה בעצמך (end_session חייב להיות false, אלא אם המשתמש ביקש במפורש לסיים). כתוב משקף קצר וחם של מה שעלה, בלי שום שאלה ובלי סימן שאלה (?), והחזר suggest_summary: true ו-suggest_summary_reason: "direction". האתר מוסיף בעצמו את שאלת ההצעה ואת הכפתורים "לסכם"/"להמשיך" - אל תכתוב אותם ואל תכתוב "סיכמתי".';
+	const CARD_TURN_CAP_NEW_ANGLE_INSTRUCTION = 'הנחיה זו גוברת על תהליך השיחה הרגיל שבסעיף 5, לתשובה הזו בלבד: הגעת למגבלת השרת של 3 תורות עיבוד סביב הקלף הנוכחי ("חוק עצירת הלולאה" בשלב ו׳). אסור להמשיך להעמיק באותה זווית סביב הקלף הזה. עבור לזווית אחרת: שאלה פתוחה אחת שמחברת את מה שעלה אל החיים של המשתמש או אל השאלה המקורית שלו (או, אם נשלפו פחות מ-3 קלפים והדבר מתאים, הצעה לקלף נוסף). עדיין אסור לסכם, לסגור או להציע לסכם: end_session: false ו-suggest_summary: false. חריגים כמו בהנחיית הסיכום: בקשה מפורשת של המשתמש לסיים, או משתמש תקוע.';
 
 	// הנחיות כלל "מינימום הודעות לפני הצעת סיכום" (§7.2ז). אחת מהן מצורפת לכל
 	// תור רגיל ב-/session/turn לפי turn_count - ר' session_turn_inner.
@@ -681,6 +681,18 @@ class DCard_REST_Controller {
 			return new WP_REST_Response( array( 'success' => false, 'error' => 'סשן לא נמצא או שאינו פעיל' ), 404 );
 		}
 
+		// Idempotent draw: if the last drawn card has not yet gone through /card-selected
+		// (client timed out or retried), return the same card instead of drawing another.
+		$pending = isset( $session['state']['card_pending'] ) ? (int) $session['state']['card_pending'] : 0;
+		if ( $pending && ! empty( $session['drawn_cards'] ) && end( $session['drawn_cards'] ) === $pending ) {
+			return new WP_REST_Response( array(
+				'success'  => true,
+				'cardId'   => $pending,
+				'imageUrl' => $this->card_image_url( $pending ),
+				'cardAlt'  => 'קלף מספר ' . $pending,
+			), 200 );
+		}
+
 		if ( count( $session['drawn_cards'] ) >= 3 ) {
 			return new WP_REST_Response( array( 'success' => false, 'error' => 'הגעת למקסימום 3 קלפים לשאלה' ), 409 );
 		}
@@ -731,6 +743,7 @@ class DCard_REST_Controller {
 		}
 
 		DCard_DB::add_drawn_card( $session_token, $card_id );
+		DCard_DB::update_state( $session_token, array( 'card_pending' => (int) $card_id ) );
 
 		return new WP_REST_Response( array(
 			'success'  => true,
@@ -1013,7 +1026,7 @@ class DCard_REST_Controller {
 		// first would just get silently overwritten back to the stale values by
 		// that call. card_turn_count resets to 0 on every card draw (1st/2nd/3rd,
 		// any mode) - see CARD_TURN_CAP above for what consumes it.
-		$new_state_fields = array( 'reading_mode' => $mode, 'card_turn_count' => 0 );
+		$new_state_fields = array( 'reading_mode' => $mode, 'card_turn_count' => 0, 'card_pending' => 0 );
 		// תיקון (התבקש: "לדעת כמה שיחות עברו ממסר לשיחה מפתחת") - $session['state']
 		// כאן עדיין ה-state *הישן* (מלפני הבקשה הזו, ר' ההערה למעלה) - בדיוק
 		// הרגע הנכון לבדוק אם המצב הקודם היה 'message' ועכשיו עובר ל-'chat'.
