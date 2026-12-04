@@ -123,7 +123,26 @@ class DCard_REST_Controller {
 	// otherwise a model that doesn't fully comply on the capping turn could
 	// keep the loop going indefinitely on the next one.
 	const CARD_TURN_CAP = 4;
-	const CARD_TURN_CAP_INSTRUCTION = 'הנחיה זו גוברת על תהליך השיחה הרגיל שבסעיף 5, לתשובה הזו בלבד: הגעת למגבלת השרת של 4 תורות עיבוד סביב הקלף הנוכחי ("חוק עצירת הלולאה" בשלב ו׳). אסור להמשיך לשאול או להעמיק יותר סביב הקלף הזה. עבור ישר לשלב ט׳: תן מסר סיום החלטי, מעצים וברור, מבוסס על הקלף ועל מה שעלה בשיחה עד כה - בלי שום שאלה נוספת. אסור שיופיע בתשובה סימן שאלה (?) ולו אחד. זו חתימה, לא פתיחה להמשך.';
+	// עודכן (התבקש: "הדיאלוג נסגר מוקדם מדי") - התקרה כבר לא מכריחה סיכום
+	// וסגירה. היא רק עוצרת העמקה סביב הקלף: מהמינימום ומעלה (ר'
+	// DCard_Quotas::get_min_turns_before_summary) הקורא מציע סיכום
+	// (suggest_summary) והמשתמש מחליט; מתחת למינימום הוא עובר לזווית אחרת.
+	const CARD_TURN_CAP_INSTRUCTION = 'הנחיה זו גוברת על תהליך השיחה הרגיל שבסעיף 5, לתשובה הזו בלבד: הגעת למגבלת השרת של 4 תורות עיבוד סביב הקלף הנוכחי ("חוק עצירת הלולאה" בשלב ו׳). אסור להמשיך לשאול או להעמיק יותר סביב הקלף הזה, ואסור לסגור את השיחה בעצמך (end_session חייב להיות false, אלא אם המשתמש ביקש במפורש לסיים). כתוב משקף קצר וחם של מה שעלה, בלי שום שאלה ובלי סימן שאלה (?), והחזר suggest_summary: true ו-suggest_summary_reason: "direction". האתר מוסיף בעצמו את שאלת ההצעה ואת הכפתורים "לסכם"/"להמשיך" - אל תכתוב אותם ואל תכתוב "סיכמתי".';
+	const CARD_TURN_CAP_NEW_ANGLE_INSTRUCTION = 'הנחיה זו גוברת על תהליך השיחה הרגיל שבסעיף 5, לתשובה הזו בלבד: הגעת למגבלת השרת של 4 תורות עיבוד סביב הקלף הנוכחי ("חוק עצירת הלולאה" בשלב ו׳). אסור להמשיך להעמיק באותה זווית סביב הקלף הזה. עבור לזווית אחרת: שאלה פתוחה אחת שמחברת את מה שעלה אל החיים של המשתמש או אל השאלה המקורית שלו (או, אם נשלפו פחות מ-3 קלפים והדבר מתאים, הצעה לקלף נוסף). עדיין אסור לסכם, לסגור או להציע לסכם: end_session: false ו-suggest_summary: false. חריגים כמו בהנחיית הסיכום: בקשה מפורשת של המשתמש לסיים, או משתמש תקוע.';
+
+	// הנחיות כלל "מינימום הודעות לפני הצעת סיכום" (§7.2ז). אחת מהן מצורפת לכל
+	// תור רגיל ב-/session/turn לפי turn_count - ר' session_turn_inner.
+	const SUMMARY_GUARD_INSTRUCTION = 'הנחיה זו גוברת על תהליך השיחה הרגיל שבסעיף 5, לתשובה הזו בלבד: עדיין מוקדם לסכם. אסור לך לסכם את השיחה, לתת מסר סיום, או להציע לסכם. end_session חייב להיות false ו-suggest_summary חייב להיות false. המשך בהעמקה הרגילה. שני חריגים בלבד: (א) המשתמש ביקש במפורש לסיים או לסכם (למשל "סיימתי", "תסכם", "זהו", "מספיק לי"): סכם וסגור לפי שלב ט׳, והחזר user_asked_to_end: true ו-end_session: true. (ב) המשתמש תקוע או לא משתף פעולה גם אחרי ניסיון אמיתי לעזור (שלב ז׳): אל תסגור. כתוב משקף קצר וחם בלי שום שאלה ובלי סימן שאלה (?), והחזר suggest_summary: true ו-suggest_summary_reason: "stuck" - האתר מוסיף בעצמו את ההצעה ואת הכפתורים.';
+	const SUMMARY_SUGGEST_INSTRUCTION = 'הנחיה זו גוברת על תהליך השיחה הרגיל שבסעיף 5, לתשובה הזו בלבד: מותר עכשיו להציע סיכום, אבל אסור לך לסגור את השיחה בעצמך (end_session חייב להיות false, אלא אם המשתמש ביקש במפורש לסיים). אם נראה שהמשתמש הגיע להבנה או לכיוון ברור: כתוב רק משקף קצר וחם של מה שהוא אמר, בלי שום שאלה ובלי סימן שאלה (?), והחזר suggest_summary: true ו-suggest_summary_reason: "direction". האתר מוסיף בעצמו את שאלת ההצעה ואת הכפתורים "לסכם"/"להמשיך" - אל תכתוב אותם ואל תכתוב "סיכמתי". אם עדיין אין כיוון ברור, המשך להעמיק כרגיל עם suggest_summary: false. אם המשתמש תקוע או לא משתף פעולה גם אחרי ניסיון אמיתי לעזור: suggest_summary: true עם suggest_summary_reason: "stuck". חריג: אם המשתמש ביקש במפורש לסיים או לסכם - סכם וסגור לפי שלב ט׳, והחזר user_asked_to_end: true ו-end_session: true.';
+	const SUMMARY_NEAR_MAX_INSTRUCTION = 'הנחיה זו גוברת על תהליך השיחה הרגיל שבסעיף 5, לתשובה הזו בלבד: ההודעה הבאה של המשתמש תהיה האחרונה בשיחה, והאתר יודיע לו על כך בעצמו. אסור לך לסגור או לסכם בתשובה הזו ואסור להציע לסכם (end_session: false, suggest_summary: false). המשך כרגיל. חריג יחיד: אם המשתמש ביקש במפורש לסיים או לסכם - סכם וסגור, והחזר user_asked_to_end: true ו-end_session: true.';
+	const SUMMARY_NO_SELF_CLOSE_RETRY = 'הניסיון הקודם שלך לא היה תקין: סגרת את השיחה (end_session: true) בלי שהמשתמש ביקש לסיים. אסור לך לסגור בעצמך. כתוב ניסיון חדש: המשך את השיחה עם תגובה ושאלה פתוחה אחת, end_session: false, ובלי סיכום.';
+	const SUMMARIZE_ACTION_INSTRUCTION = 'הנחיה זו גוברת על תהליך השיחה הרגיל שבסעיף 5, לתשובה הזו בלבד: המשתמש לחץ על "לסכם" בהצעת הסיכום שלך. זו לא הודעה חדשה שלו. עבור ישר לשלב ט׳: סכם את מה שעלה בשיחה ביחס לשאלה המקורית לכדי תובנה או כיוון ברור, וסיים בשתי שורות הסגירה המדויקות כפי שנקבעו בשלב ט׳. אסור שיופיע בתשובה סימן שאלה (?) ולו אחד. end_session: true.';
+	const CONTINUE_ACTION_INSTRUCTION = 'הנחיה זו גוברת על תהליך השיחה הרגיל שבסעיף 5, לתשובה הזו בלבד: המשתמש לחץ על "להמשיך" אחרי שהצעת לסכם - הוא רוצה להעמיק עוד. זו לא הודעה חדשה שלו. אל תסכם, אל תסגור ואל תציע שוב לסכם (end_session: false, suggest_summary: false). אשר במשפט קצר שממשיכים, ושאל שאלה פתוחה אחת חדשה, מזווית שעוד לא נבדקה בשיחה.';
+
+	// כמה הודעות משתמש אחרי "להמשיך" אסור להציע סיכום שוב.
+	const SUMMARY_COOLDOWN_TURNS = 3;
+	// מהמספר הזה (turn_count) ומעלה לא מציעים סיכום - ההודעה הבאה היא האחרונה (15).
+	const SUMMARY_NEAR_MAX_TURN = 14;
 
 	// תיקון (דווח בפועל: "חותך את השיחה בצורה לא טבעית... גם לא הייתה
 	// אינדיקציה מצד המשתמש לסיום") - שלב ו׳ בהוראות הסוכן קובע תקרה של 2-4
@@ -226,6 +245,9 @@ class DCard_REST_Controller {
 				// true on the 3rd/last message the frontend allows in Personal
 				// Chat mode - see FINAL_TURN_INSTRUCTION below.
 				'is_final_turn' => array( 'required' => false ),
+				// '' (הודעה רגילה) | 'summarize' | 'continue' - לחיצה על כפתורי
+				// "לסכם"/"להמשיך" אחרי הצעת סיכום. לא נספרות כהודעת משתמש.
+				'turn_action'   => array( 'required' => false ),
 			),
 		) );
 
@@ -1136,6 +1158,16 @@ class DCard_REST_Controller {
 		$session_token  = sanitize_text_field( (string) $request->get_param( 'session_token' ) );
 		$message        = sanitize_textarea_field( (string) $request->get_param( 'message' ) );
 		$is_final_turn  = filter_var( $request->get_param( 'is_final_turn' ), FILTER_VALIDATE_BOOLEAN );
+		$turn_action    = sanitize_key( (string) $request->get_param( 'turn_action' ) );
+		if ( ! in_array( $turn_action, array( 'summarize', 'continue' ), true ) ) {
+			$turn_action = '';
+		}
+		// "לסכם"/"להמשיך" אינן הודעת משתמש אמיתית: לא נספרות, לא נכנסות לתמליל.
+		$is_button_action = ( '' !== $turn_action );
+		if ( $is_button_action ) {
+			$is_final_turn = false;
+			$message       = ( 'summarize' === $turn_action ) ? '[המשתמש לחץ על "לסכם"]' : '[המשתמש לחץ על "להמשיך"]';
+		}
 
 		$session = DCard_DB::get_session( $session_token );
 		if ( ! $session || 'active' !== $session['status'] ) {
@@ -1227,10 +1259,25 @@ class DCard_REST_Controller {
 			), 200 );
 		}
 
-		$new_turn_count      = (int) $state['turn_count'] + 1;
+		// כפתורי "לסכם"/"להמשיך" לא מקדמים מונים (ר' $is_button_action למעלה).
+		$new_turn_count      = (int) $state['turn_count'] + ( $is_button_action ? 0 : 1 );
 		// See CARD_TURN_CAP above - server-owned count of turns since the
 		// current card was drawn, independent of the overall 15-turn cap.
-		$new_card_turn_count = (int) $state['card_turn_count'] + 1;
+		$new_card_turn_count = (int) $state['card_turn_count'] + ( $is_button_action ? 0 : 1 );
+
+		// §7.2ז - האם מותר כרגע להציע סיכום: מעל המינימום, לא בהודעה שלפני
+		// האחרונה, ולא בתוך "צינון" אחרי "להמשיך".
+		$min_turns     = DCard_Quotas::get_min_turns_before_summary();
+		$blocked_until = isset( $state['summary_blocked_until'] ) ? (int) $state['summary_blocked_until'] : 0;
+		// המשתמש התעלם מההצעה האחרונה וכתב הודעה רגילה (במקום ללחוץ על כפתור) -
+		// זה כמו "להמשיך": צינון.
+		$offer_ignored = ( ! $is_button_action && isset( $state['summary_offered_at'] ) && (int) $state['summary_offered_at'] === (int) $state['turn_count'] && (int) $state['turn_count'] > 0 );
+		if ( $offer_ignored ) {
+			$blocked_until = (int) $state['turn_count'] + self::SUMMARY_COOLDOWN_TURNS;
+		}
+		$can_suggest   = ( $new_turn_count >= $min_turns && $new_turn_count < self::SUMMARY_NEAR_MAX_TURN && $new_turn_count >= $blocked_until );
+		// "תקוע" רשאי להציע גם מתחת למינימום, אבל לא בצינון ולא ליד המקסימום.
+		$stuck_ok      = ( $new_turn_count < self::SUMMARY_NEAR_MAX_TURN && $new_turn_count >= $blocked_until );
 
 		$state_payload = $this->build_state_payload( $session, array(
 			'current_card'   => null,
@@ -1244,12 +1291,25 @@ class DCard_REST_Controller {
 		// this card's reflection loop.
 		if ( $is_final_turn ) {
 			$extra_instruction = self::FINAL_TURN_INSTRUCTION;
-		} elseif ( $new_card_turn_count >= self::CARD_TURN_CAP ) {
-			$extra_instruction = self::CARD_TURN_CAP_INSTRUCTION;
-		} elseif ( $new_card_turn_count < self::CARD_TURN_FLOOR ) {
-			$extra_instruction = self::CARD_TURN_FLOOR_INSTRUCTION;
+		} elseif ( 'summarize' === $turn_action ) {
+			$extra_instruction = self::SUMMARIZE_ACTION_INSTRUCTION;
+		} elseif ( 'continue' === $turn_action ) {
+			$extra_instruction = self::CONTINUE_ACTION_INSTRUCTION;
 		} else {
-			$extra_instruction = '';
+			if ( $can_suggest ) {
+				$summary_instruction = self::SUMMARY_SUGGEST_INSTRUCTION;
+			} elseif ( $new_turn_count >= self::SUMMARY_NEAR_MAX_TURN ) {
+				$summary_instruction = self::SUMMARY_NEAR_MAX_INSTRUCTION;
+			} else {
+				$summary_instruction = self::SUMMARY_GUARD_INSTRUCTION;
+			}
+			if ( $new_card_turn_count >= self::CARD_TURN_CAP ) {
+				$extra_instruction = $can_suggest ? self::CARD_TURN_CAP_INSTRUCTION : self::CARD_TURN_CAP_NEW_ANGLE_INSTRUCTION . ' ' . $summary_instruction;
+			} elseif ( $new_card_turn_count < self::CARD_TURN_FLOOR ) {
+				$extra_instruction = self::CARD_TURN_FLOOR_INSTRUCTION . ' ' . $summary_instruction;
+			} else {
+				$extra_instruction = $summary_instruction;
+			}
 		}
 		// /session/turn only exists within the Personal Chat flow (Direct Message
 		// mode never has a follow-up text turn) - always the "מודל לשיחה אישית".
@@ -1284,9 +1344,48 @@ class DCard_REST_Controller {
 			return new WP_REST_Response( array( 'success' => false, 'error' => $result['error'] ), 200 );
 		}
 
-		$data = $this->enforce_end_session_consistency( $result['data'] );
+		// §7.2ז - האם המשתמש ביקש במפורש לסיים (דגל מהמודל, נרשם ביומן).
+		$asked_to_end = ( ! $is_button_action && isset( $result['data']['user_asked_to_end'] ) && true === $result['data']['user_asked_to_end'] );
+		if ( $asked_to_end ) {
+			DCard_Logger::info( 'session_turn - user asked to end the conversation (model flag user_asked_to_end)', array(
+				'session_token' => $session_token,
+				'turn_count'    => $new_turn_count,
+				'message'       => mb_substr( $message, 0, 200 ),
+			) );
+		}
+
+		$data = $result['data'];
+		if ( 'summarize' !== $turn_action ) {
+			$data = $this->enforce_end_session_consistency( $data );
+		}
 		$data = $this->enforce_card_cap_consistency( $data, count( $session['drawn_cards'] ), $session['user_gender'] );
-		$data = $this->enforce_card_turn_floor( $data, $new_card_turn_count, $is_final_turn );
+
+		// הקורא סגר בעצמו (end_session) בלי שהמשתמש ביקש ובלי לחיצה על "לסכם",
+		// ולא בהודעה האחרונה: ניסיון חוזר אחד עם הנחיה מחמירה, ואם גם הוא
+		// נכשל - האתר כופה end_session=false (ר' enforce_summary_policy).
+		$retry_tokens_in  = 0;
+		$retry_tokens_out = 0;
+		if ( ! empty( $data['end_session'] ) && ! $is_final_turn && 'summarize' !== $turn_action && ! $asked_to_end ) {
+			DCard_Logger::warning( 'Model closed the session by itself without a user request - retrying once', array(
+				'session_token' => $session_token,
+				'turn_count'    => $new_turn_count,
+			) );
+			$retry_result = DCard_AI_Gateway::run_turn( $state_payload, $extra_instruction . ' ' . self::SUMMARY_NO_SELF_CLOSE_RETRY, 'chat' );
+			$retry_tokens_in  = isset( $retry_result['usage']['input'] ) ? (int) $retry_result['usage']['input'] : 0;
+			$retry_tokens_out = isset( $retry_result['usage']['output'] ) ? (int) $retry_result['usage']['output'] : 0;
+			if ( $retry_result['ok'] ) {
+				$retry_data = $this->enforce_end_session_consistency( $retry_result['data'] );
+				$retry_data = $this->enforce_card_cap_consistency( $retry_data, count( $session['drawn_cards'] ), $session['user_gender'] );
+				if ( empty( $retry_data['end_session'] ) ) {
+					$data = $retry_data;
+				}
+			}
+		}
+
+		if ( ! $asked_to_end ) {
+			$data = $this->enforce_card_turn_floor( $data, $new_card_turn_count, $is_final_turn );
+		}
+		$data = $this->enforce_summary_policy( $data, $turn_action, $is_final_turn, $asked_to_end, $can_suggest, $stuck_ok );
 		$data['speak'] = self::personalize_summary_closing( (string) $data['speak'], $session['user_name'] );
 
 		// turn_count and card_turn_count are server-owned; everything else in
@@ -1295,13 +1394,25 @@ class DCard_REST_Controller {
 			$data['memory_update'],
 			array( 'turn_count' => $new_turn_count, 'card_turn_count' => $new_card_turn_count )
 		), count( $session['drawn_cards'] ) );
+		// "להמשיך": צינון - אין הצעת סיכום חדשה עד SUMMARY_COOLDOWN_TURNS הודעות
+		// אחרי. שדה state חדש (נשמר ב-state_json, בלי שינוי סכמת DB). חייב
+		// לרוץ אחרי persist_memory_update (ר' ההערה על דריסת state שם).
+		if ( 'continue' === $turn_action ) {
+			DCard_DB::update_state( $session_token, array( 'summary_blocked_until' => $new_turn_count + self::SUMMARY_COOLDOWN_TURNS ) );
+		} elseif ( ! $is_button_action ) {
+			$summary_state = array( 'summary_offered_at' => ! empty( $data['suggest_summary'] ) ? $new_turn_count : 0 );
+			if ( $offer_ignored ) {
+				$summary_state['summary_blocked_until'] = $blocked_until;
+			}
+			DCard_DB::update_state( $session_token, $summary_state );
+		}
 		// תיקון (דווח בפועל: tokens_in/tokens_out נשארו 0 תמיד) - חייב לרוץ
 		// *אחרי* persist_memory_update, לא לפני - ר' ההערה המקבילה והמפורטת
 		// ב-session_card_selected_inner. persist_memory_update כותב עותק מלא
 		// של ה-state הישן (מלפני הבקשה), שהיה דורס בחזרה כל עדכון לטוקנים
 		// שנכתב לפניו.
-		$turn_tokens_in  = isset( $result['usage']['input'] ) ? (int) $result['usage']['input'] : 0;
-		$turn_tokens_out = isset( $result['usage']['output'] ) ? (int) $result['usage']['output'] : 0;
+		$turn_tokens_in  = ( isset( $result['usage']['input'] ) ? (int) $result['usage']['input'] : 0 ) + $retry_tokens_in;
+		$turn_tokens_out = ( isset( $result['usage']['output'] ) ? (int) $result['usage']['output'] : 0 ) + $retry_tokens_out;
 		$turn_cost_usd   = self::estimate_cost( $result['model'], $turn_tokens_in, $turn_tokens_out );
 		DCard_DB::add_token_usage( $session_token, $turn_tokens_in, $turn_tokens_out, $turn_cost_usd );
 		// ר' ההערה המקבילה ב-session_card_selected_inner - אותו רישום ל-usage_logs.
@@ -1323,7 +1434,10 @@ class DCard_REST_Controller {
 			) );
 		}
 
-		DCard_DB::append_transcript_entry( $session_token, array( 'role' => 'user', 'text' => $message ) );
+		// לחיצה על "לסכם"/"להמשיך" אינה הודעת משתמש - לא נכנסת לתמליל.
+		if ( ! $is_button_action ) {
+			DCard_DB::append_transcript_entry( $session_token, array( 'role' => 'user', 'text' => $message ) );
+		}
 		DCard_DB::append_transcript_entry( $session_token, array(
 			'role'     => 'assistant',
 			'text'     => $data['speak'],
@@ -1346,7 +1460,78 @@ class DCard_REST_Controller {
 			'showCardDraw'       => ( 'request_card_draw' === $data['next_action'] ),
 			'endSession'         => (bool) $data['end_session'],
 			'suggestNewQuestion' => $suggest_new_question,
+			// §7.2ז - הפרונט מוסיף מתחת להודעה את שאלת ההצעה (לפי
+			// summaryReason: 'direction' | 'stuck') ושני כפתורים.
+			'suggestSummary'     => ! empty( $data['suggest_summary'] ),
+			'summaryReason'      => ! empty( $data['suggest_summary'] ) ? $data['suggest_summary_reason'] : '',
 		), 200 );
+	}
+
+	/**
+	 * §7.2ז - מדיניות הסיכום בשרת, לא רק בהוראה למודל:
+	 *  - לחיצה על "לסכם": end_session=true (בלי שאלות בטקסט).
+	 *  - לחיצה על "להמשיך": end_session=false, בלי הצעה חדשה.
+	 *  - הודעה אחרונה (15): כמו שהיה, לא נוגעים.
+	 *  - אחרת: end_session נשאר true רק אם המשתמש ביקש במפורש לסיים; הצעת
+	 *    סיכום (suggest_summary) מותרת רק כש-$can_suggest, או כשהמודל סימן
+	 *    "תקוע" (stuck) - גם מתחת למינימום, אבל לא בצינון ולא ליד המקסימום.
+	 */
+	private function enforce_summary_policy( array $data, $turn_action, $is_final_turn, $asked_to_end, $can_suggest, $stuck_ok ) {
+		$reason = isset( $data['suggest_summary_reason'] ) ? (string) $data['suggest_summary_reason'] : '';
+		$suggest = isset( $data['suggest_summary'] ) && true === $data['suggest_summary'];
+		$data['suggest_summary']        = false;
+		$data['suggest_summary_reason'] = '';
+
+		if ( 'summarize' === $turn_action ) {
+			if ( false !== strpos( (string) $data['speak'], '?' ) ) {
+				$stripped = trim( self::strip_question_sentences( (string) $data['speak'] ) );
+				if ( mb_strlen( $stripped ) >= 20 ) {
+					$data['speak'] = $stripped;
+				}
+			}
+			$data['end_session'] = true;
+			return $data;
+		}
+
+		if ( 'continue' === $turn_action ) {
+			$data['end_session'] = false;
+			return $data;
+		}
+
+		if ( $is_final_turn ) {
+			return $data;
+		}
+
+		if ( ! empty( $data['end_session'] ) && ! $asked_to_end ) {
+			DCard_Logger::warning( 'Model closed the session without a user request - forcing end_session=false', array(
+				'speak' => mb_substr( (string) $data['speak'], 0, 300 ),
+			) );
+			$data['end_session'] = false;
+		}
+
+		if ( ! empty( $data['end_session'] ) || 'request_card_draw' === $data['next_action'] || ! $suggest ) {
+			return $data;
+		}
+
+		$reason = ( 'stuck' === $reason ) ? 'stuck' : 'direction';
+		// "תקוע" מותר גם מתחת למינימום, אבל לא בצינון ולא ליד המקסימום - $can_suggest
+		// כולל את המינימום, לכן ל-stuck נבדקים רק שני התנאים האחרים בקריאה.
+		if ( ! $can_suggest && ! ( 'stuck' === $reason && $stuck_ok ) ) {
+			return $data;
+		}
+
+		$speak = (string) $data['speak'];
+		if ( false !== strpos( $speak, '?' ) ) {
+			$stripped = trim( self::strip_question_sentences( $speak ) );
+			if ( mb_strlen( $stripped ) < 20 ) {
+				return $data;
+			}
+			$data['speak'] = $stripped;
+		}
+
+		$data['suggest_summary']        = true;
+		$data['suggest_summary_reason'] = $reason;
+		return $data;
 	}
 
 	// ---------------------------------------------------------------

@@ -36,6 +36,7 @@ class DCard_Quotas {
 
 	const OPTION_DAILY_AI_CALL_LIMIT = 'dcard_daily_ai_call_limit';
 	const OPTION_MONTHLY_AI_BUDGET   = 'dcard_monthly_ai_budget_usd';
+	const OPTION_MIN_TURNS_BEFORE_SUMMARY = 'dcard_min_turns_before_summary';
 
 	// סעיף 8 (design-spec): "חלון ההרשמה בתשלום מבוטל זמנית לנסיינים" - מתג
 	// בעמוד הזה, לא קבוע בקוד. כבוי כברירת מחדל בתקופת הבדיקות.
@@ -100,6 +101,7 @@ class DCard_Quotas {
 	const DEFAULT_NURIT_YEARLY_CHAT_CREDITS = 999999;
 	const DEFAULT_DAILY_AI_CALL_LIMIT = 40;
 	const DEFAULT_MONTHLY_AI_BUDGET   = 150;
+	const DEFAULT_MIN_TURNS_BEFORE_SUMMARY = 5;
 
 	/**
 	 * מפתח-יחיד להגדרת כל מסלול בתשלום - משמש גם את ה-settings/sanitizers
@@ -248,7 +250,8 @@ class DCard_Quotas {
 			self::OPTION_REG_MSG_LIMIT              => self::DEFAULT_REG_MSG_LIMIT,
 			self::OPTION_REG_CHAT_LIMIT             => self::DEFAULT_REG_CHAT_LIMIT,
 			self::OPTION_DAILY_AI_CALL_LIMIT        => self::DEFAULT_DAILY_AI_CALL_LIMIT,
-			self::OPTION_NARKIS_MSG_CREDITS         => self::DEFAULT_NARKIS_MSG_CREDITS,
+			self::OPTION_MIN_TURNS_BEFORE_SUMMARY   => self::DEFAULT_MIN_TURNS_BEFORE_SUMMARY,
+			self::OPTION_NARKIS_MSG_CREDITS        => self::DEFAULT_NARKIS_MSG_CREDITS,
 			self::OPTION_NARKIS_CHAT_CREDITS        => self::DEFAULT_NARKIS_CHAT_CREDITS,
 			self::OPTION_NURIT_MSG_CREDITS          => self::DEFAULT_NURIT_MSG_CREDITS,
 			self::OPTION_NURIT_CHAT_CREDITS         => self::DEFAULT_NURIT_CHAT_CREDITS,
@@ -309,6 +312,15 @@ class DCard_Quotas {
 
 	public static function is_paywall_enabled() {
 		return (bool) get_option( self::OPTION_PAYWALL_ENABLED, self::DEFAULT_PAYWALL_ENABLED ? 1 : 0 );
+	}
+
+	/**
+	 * מינימום הודעות אמיתיות של המשתמש בדיאלוג לפני שהקורא רשאי להציע סיכום.
+	 * מוגבל ל-1..14 (המקסימום הקשיח של השיחה הוא 15).
+	 */
+	public static function get_min_turns_before_summary() {
+		$value = (int) get_option( self::OPTION_MIN_TURNS_BEFORE_SUMMARY, self::DEFAULT_MIN_TURNS_BEFORE_SUMMARY );
+		return max( 1, min( 14, $value ) );
 	}
 
 	public static function get_daily_ai_call_limit() {
@@ -503,6 +515,13 @@ class DCard_Quotas {
 						<td>
 							<input type="number" min="0" step="0.01" id="<?php echo esc_attr( self::OPTION_MONTHLY_AI_BUDGET ); ?>" name="<?php echo esc_attr( self::OPTION_MONTHLY_AI_BUDGET ); ?>" value="<?php echo esc_attr( get_option( self::OPTION_MONTHLY_AI_BUDGET, self::DEFAULT_MONTHLY_AI_BUDGET ) ); ?>" class="small-text" />
 							<p class="description">סכום כולל (כל המשתמשים וכל המודלים יחד) לחודש קלנדרי. בחציית 80% ו-100% נשלחת התראת מייל אחת לכתובת הניהול (admin_email) - <strong>בלי חסימה אוטומטית של שימוש</strong> (נבחר במכוון כצעד ראשון זהיר). 0 = בלי מעקב/התראה.</p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="<?php echo esc_attr( self::OPTION_MIN_TURNS_BEFORE_SUMMARY ); ?>">מינימום תשובות לפני הצעת סיכום</label></th>
+						<td>
+							<input type="number" min="1" max="14" step="1" id="<?php echo esc_attr( self::OPTION_MIN_TURNS_BEFORE_SUMMARY ); ?>" name="<?php echo esc_attr( self::OPTION_MIN_TURNS_BEFORE_SUMMARY ); ?>" value="<?php echo esc_attr( self::get_min_turns_before_summary() ); ?>" class="small-text" />
+							<p class="description">מספר ההודעות שהמשתמש צריך לשלוח בשיחה המודרכת לפני שהקורא רשאי להציע לסכם. מתחת למספר הזה השיחה לא נסגרת מעצמה (חוץ מבקשה מפורשת של המשתמש לסיים). מעל המספר הקורא רק מציע, והמשתמש מחליט ("לסכם" / "להמשיך"). סגירה אוטומטית רק במקסימום (15 הודעות). טווח 1-14, ברירת מחדל 5.</p>
 						</td>
 					</tr>
 				</table>

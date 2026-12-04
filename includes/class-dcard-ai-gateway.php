@@ -150,7 +150,8 @@ class DCard_AI_Gateway {
 		$gender_instruction  = "CRITICAL LANGUAGE & GENDER INSTRUCTIONS:\n"
 			. "You must write EXCLUSIVELY in perfect, native-level Hebrew.\n"
 			. "The user's gender is: {$address_gender} ({$gender_label}).\n"
-			. "You MUST adapt every single verb, adjective, and pronoun in your response to match this specific gender perfectly.\n"
+			. "You MUST adapt every verb, adjective, and pronoun that ADDRESSES THE USER (you/your: אתה/את, שים/שימי, מרגיש/מרגישה) to match this specific gender perfectly.\n"
+			. "EXCEPTION - the reader speaking about HIMSELF is ALWAYS masculine, regardless of the user's gender: 'אני יודע', 'אני חושב', 'אני שומע', 'שמחתי'. NEVER write 'אני יודעת', 'אני חושבת', 'אני שומעת'.\n"
 			. "PROHIBITED ACTIONS: Do not invent words, do not use literal translations of English idioms, and do not make spelling mistakes. Before outputting the response, internally verify that the Hebrew grammar is strictly correct for the user's gender.";
 		$extra_system_instruction = ( '' !== $extra_system_instruction )
 			? $extra_system_instruction . "\n\n" . $gender_instruction

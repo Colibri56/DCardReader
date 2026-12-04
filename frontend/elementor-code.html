@@ -2345,7 +2345,7 @@
     // מוצג בקטן ואפור בתחתית תפריט ה-☰ (kb-version-marker), ונכתב גם
     // ל-console בכל טעינת עמוד - כדי שאפשר לוודא מהר, גם בלי לפתוח
     // DevTools, שגרסת ה-staging שנבדקת היא באמת זו שהודבקה לאחרונה.
-    const KB_VERSION = '2026-12-01 12:00';
+    const KB_VERSION = '2026-12-04 12:00';
     console.log('[DCard] KB_VERSION =', KB_VERSION);
 
     // ============================================================
@@ -2505,6 +2505,11 @@
             dislikeAria: 'הודעה לא שימושית', // אגודל למטה (קוראי מסך)
             maxQuestions: 'הגעת למקסימום השאלות לקריאה זו. לקריאה חדשה לחץ על הכפתור למטה.', // במקום תיבת התשובה, בתורה האחרונה
             suggestNewQuestion: 'שאלה חדשה', // כפתור מתחת להודעת הקורא כששואלים על נושא אחר (§7.2ד)
+            summaryOffer: 'נראה שהגעת לכיוון ברור. רוצה שאסכם את השיחה, או להמשיך להעמיק?', // מתחת להודעת הקורא כשהוא מציע לסכם (§7.2ז), אחרי המינימום המוגדר בעמוד המכסות
+            summaryOfferStuck: 'נראה שקשה להתחבר לשאלה כרגע. רוצה שאסכם, או לנסות מזווית אחרת?', // אותה הצעה כשהמשתמש תקוע או לא משתף פעולה - מוצגת גם לפני המינימום
+            summarizeBtn: 'לסכם',           // כפתור בהצעת הסיכום: הקורא מסכם ומסיים
+            continueBtn: 'להמשיך',          // כפתור בהצעת הסיכום: השיחה נמשכת והקורא שואל שאלה חדשה
+            lastMessageNotice: 'עוד הודעה אחת, ואחריה אסכם עבורך את מה שעלה בשיחה.', // מתחת לתשובת הקורא להודעה ה-14, לפני ההודעה האחרונה
             deepenTitle: 'רוצה להעמיק?',    // כותרת התיבה אחרי "קבלת מסר אישי"
             deepenText: 'אפשר להמשיך מכאן לדיאלוג מכוון, עם אותה שאלה ואותו קלף. הקורא ישאל אותך שאלות ויעזור לך להגיע לתשובה מדויקת יותר.', // הטקסט בתיבה
             deepenButton: 'המשך לדיאלוג מכוון', // הכפתור בתיבה
@@ -2626,7 +2631,7 @@
             planTitle: 'המסלול שלי',        // כותרת החלק הראשון
             guestPlan: 'אורח',              // שם המסלול למשתמש בחינם
             planName: 'מסלול {plan}',       // שם המסלול בכרטיס
-            pendingPlan: 'התשלום התקבל, המסלול שלך מתעדכן. זה לוקח בדרך כלל עד דקה.', // בכרטיס המסלול, בזמן תשלום ממתין (במקום "אורח"), עם סימן טעינה
+            pendingPlan: 'התשלום שלך כעת מתעדכן אצלנו. זה לוקח קצת זמן. אין טעם לחכות וכדאי להמשיך ולהשתמש בקורא בקלפים.', // בכרטיס המסלול, בזמן תשלום ממתין (במקום "אורח"), עם סימן טעינה
             pendingSlow: 'זה לוקח יותר מהרגיל. אם המסלול לא יתעדכן בקרוב, <a href="#" data-kb-contact>כתבו לנו</a>.', // HTML - אחרי 3 דקות בלי עדכון. data-kb-contact = הקישור שפותח "כתבו לנו"
             cancelledTag: 'בוטל · פעיל עד {date}', // התגית בכרטיס אחרי ביטול
             nextBill: 'החיוב הבא: {date}',  // בכרטיס, במנוי פעיל
@@ -6753,6 +6758,101 @@
         await kbProceedWithPath('message', btnPathMessage);
     });
 
+    // §7.2ז - הצעת סיכום: הקורא רק מציע (suggestSummary), המשתמש מחליט.
+    // משפט ההצעה וכפתורי "לסכם"/"להמשיך" מגיעים מ-KB_TEXTS (לא מהמודל).
+    // "לסכם" - הקורא מסכם ומסיים. "להמשיך" - השיחה נמשכת והקורא שואל שאלה חדשה.
+    // לחיצה על הכפתורים לא נספרת כהודעת משתמש (userQuestionCount לא משתנה).
+    // אם המשתמש פשוט כותב הודעה במקום ללחוץ - ההצעה נעלמת והשיחה ממשיכה (btnSend).
+    function kbRemoveSummaryOffer() {
+        const old = document.getElementById('kb-summary-offer');
+        if (old) old.remove();
+    }
+    function kbAppendSummaryOffer(reason) {
+        kbRemoveSummaryOffer();
+        const row = document.createElement('div');
+        row.id = 'kb-summary-offer';
+        row.style.cssText = 'clear:both;margin:8px 0 4px;';
+        const p = document.createElement('p');
+        p.className = 'kb-summary-offer-text';
+        p.style.cssText = 'margin:0 0 8px;';
+        p.textContent = kbT('stuck' === reason ? 'reading.summaryOfferStuck' : 'reading.summaryOffer');
+        const btns = document.createElement('div');
+        btns.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;';
+        const summarizeBtn = document.createElement('button');
+        summarizeBtn.type = 'button';
+        summarizeBtn.className = 'kb-btn kb-btn--primary kb-summarize-btn';
+        summarizeBtn.textContent = kbT('reading.summarizeBtn');
+        const continueBtn = document.createElement('button');
+        continueBtn.type = 'button';
+        continueBtn.className = 'kb-btn kb-btn--secondary kb-continue-btn';
+        continueBtn.textContent = kbT('reading.continueBtn');
+        summarizeBtn.addEventListener('click', function () { kbSendSummaryAction('summarize'); });
+        continueBtn.addEventListener('click', function () { kbSendSummaryAction('continue'); });
+        btns.appendChild(summarizeBtn);
+        btns.appendChild(continueBtn);
+        row.appendChild(p);
+        row.appendChild(btns);
+        chatHistory.appendChild(row);
+        row.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+    // הודעה קטנה מתחת לתשובת הקורא להודעה ה-14: ההודעה הבאה היא האחרונה.
+    function kbAppendLastMessageNotice() {
+        const note = document.createElement('div');
+        note.className = 'kb-last-message-notice';
+        note.style.cssText = 'clear:both;margin:6px 0 4px;font-size:0.9em;opacity:0.8;';
+        note.textContent = kbT('reading.lastMessageNotice');
+        chatHistory.appendChild(note);
+        note.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+    // נקרא אחרי כל תשובת קורא רגילה (btnSend/retry) ואחרי "לסכם"/"להמשיך".
+    function kbAfterTurnReply(data, isFinalTurn) {
+        if (isFinalTurn || data.endSession) return;
+        if (data.suggestSummary) {
+            kbAppendSummaryOffer(data.summaryReason);
+        } else if (userQuestionCount === MAX_USER_QUESTIONS - 1) {
+            kbAppendLastMessageNotice();
+        }
+    }
+    async function kbSendSummaryAction(action) {
+        if (!sessionToken) return;
+        kbRemoveSummaryOffer();
+        showTyping(function () { kbSendSummaryAction(action); });
+        try {
+            const res = await dcardFetch(`${API_BASE}/turn`, {
+                method: 'POST',
+                headers: dcardHeaders(),
+                body: JSON.stringify({ session_token: sessionToken, message: action, turn_action: action })
+            }, DCARD_AI_FETCH_TIMEOUT_MS);
+            const data = await res.json();
+            if (403 === res.status && 'daily_limit_reached' === data.code) {
+                stopTyping();
+                lockChatInput();
+                kbShowDailyLimitModal(data.error);
+                return;
+            }
+            if (data.aiReply) {
+                appendMessage('ai', data.aiReply);
+                if (data.endSession) {
+                    lockChatInput();
+                } else {
+                    maybeOfferAnotherCard(data.nextAction);
+                    kbAfterTurnReply(data, false);
+                }
+            } else if (404 === res.status) {
+                stopTyping();
+                appendErrorBanner(kbT('common.sessionTimedOut'));
+                lockChatInput();
+            } else {
+                stopTyping();
+                appendErrorBanner(kbT('common.connectionLost'), function () { kbSendSummaryAction(action); });
+            }
+        } catch (e) {
+            console.error(e);
+            stopTyping();
+            appendErrorBanner(kbT('common.connectionLost'), function () { kbSendSummaryAction(action); });
+        }
+    }
+
     // 4. שליחת הודעת טקסט רגילה בצ'אט
     btnSend.addEventListener('click', async () => {
         // לחיצה על "שלח" מכבה הקלטה פעילה אם הייתה - אין סיבה שהמיקרופון
@@ -6768,6 +6868,7 @@
         // הזה) - לא כאן, על כל הודעה בנפרד. סשן שכבר עבר את הבדיקה
         // והתחיל לא נבדק שוב בכל שאלת המשך שלו.
 
+        kbRemoveSummaryOffer(); // כתב הודעה במקום ללחוץ על כפתור - ההצעה נעלמת והשיחה ממשיכה
         appendMessage('user', text);
         chatInput.value = '';
         kbAutoGrowReply(); // מאפסת את הגובה בחזרה ל-4 שורות אחרי שליחה
@@ -6797,6 +6898,7 @@
                     if (data.aiReply) {
                         appendMessage('ai', data.aiReply);
                         if (!isFinalTurn && !data.endSession) maybeOfferAnotherCard(data.nextAction);
+                        kbAfterTurnReply(data, isFinalTurn);
                     } else if (404 === res.status) {
                         lockChatInput();
                     } else {
@@ -6856,6 +6958,7 @@
                 agentEndedConversation = !!data.endSession;
                 if (!isFinalTurn && !agentEndedConversation) {
                     maybeOfferAnotherCard(data.nextAction);
+                    kbAfterTurnReply(data, isFinalTurn); // §7.2ז: הצעת סיכום / הודעה לפני האחרונה
                 }
                 // §7.2ד "שינוי נושא באמצע דיאלוג": הקורא הציע קריאה חדשה -
                 // כפתור משני "שאלה חדשה" מתחת להודעה. הטקסט שהמשתמש כתב
