@@ -2345,7 +2345,7 @@
     // מוצג בקטן ואפור בתחתית תפריט ה-☰ (kb-version-marker), ונכתב גם
     // ל-console בכל טעינת עמוד - כדי שאפשר לוודא מהר, גם בלי לפתוח
     // DevTools, שגרסת ה-staging שנבדקת היא באמת זו שהודבקה לאחרונה.
-    const KB_VERSION = '2026-12-04 18:00';
+    const KB_VERSION = '2026-12-04 19:00';
     console.log('[DCard] KB_VERSION =', KB_VERSION);
 
     // ============================================================
@@ -2509,7 +2509,6 @@
             summaryOfferStuck: 'נראה שקשה להתחבר לשאלה כרגע. רוצה שאסכם, או לנסות מזווית אחרת?', // אותה הצעה כשהמשתמש תקוע או לא משתף פעולה - מוצגת גם לפני המינימום
             summarizeBtn: 'לסכם',           // כפתור בהצעת הסיכום: הקורא מסכם ומסיים
             continueBtn: 'להמשיך',          // כפתור בהצעת הסיכום: השיחה נמשכת והקורא שואל שאלה חדשה
-            lastMessageNotice: 'עוד הודעה אחת, ואחריה אסכם עבורך את מה שעלה בשיחה.', // מתחת לתשובת הקורא להודעה ה-14, לפני ההודעה האחרונה
             deepenTitle: 'רוצה להעמיק?',    // כותרת התיבה אחרי "קבלת מסר אישי"
             deepenText: 'אפשר להמשיך מכאן לדיאלוג מכוון, עם אותה שאלה ואותו קלף. הקורא ישאל אותך שאלות ויעזור לך להגיע לתשובה מדויקת יותר.', // הטקסט בתיבה
             deepenButton: 'המשך לדיאלוג מכוון', // הכפתור בתיבה
@@ -6802,22 +6801,11 @@
         chatHistory.appendChild(row);
         row.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
-    // הודעה קטנה מתחת לתשובת הקורא להודעה ה-14: ההודעה הבאה היא האחרונה.
-    function kbAppendLastMessageNotice() {
-        const note = document.createElement('div');
-        note.className = 'kb-last-message-notice';
-        note.style.cssText = 'clear:both;margin:6px 0 4px;font-size:0.9em;opacity:0.8;';
-        note.textContent = kbT('reading.lastMessageNotice');
-        chatHistory.appendChild(note);
-        note.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-    }
     // נקרא אחרי כל תשובת קורא רגילה (btnSend/retry) ואחרי "לסכם"/"להמשיך".
     function kbAfterTurnReply(data, isFinalTurn) {
         if (isFinalTurn || data.endSession) return;
         if (data.suggestSummary) {
             kbAppendSummaryOffer(data.summaryReason);
-        } else if (userQuestionCount === MAX_USER_QUESTIONS - 1) {
-            kbAppendLastMessageNotice();
         }
     }
     async function kbSendSummaryAction(action) {
