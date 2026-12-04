@@ -37,6 +37,7 @@ class DCard_Quotas {
 	const OPTION_DAILY_AI_CALL_LIMIT = 'dcard_daily_ai_call_limit';
 	const OPTION_MONTHLY_AI_BUDGET   = 'dcard_monthly_ai_budget_usd';
 	const OPTION_MIN_TURNS_BEFORE_SUMMARY = 'dcard_min_turns_before_summary';
+	const OPTION_MAX_TURNS_BEFORE_SUMMARY = 'dcard_max_turns_before_summary';
 
 	// סעיף 8 (design-spec): "חלון ההרשמה בתשלום מבוטל זמנית לנסיינים" - מתג
 	// בעמוד הזה, לא קבוע בקוד. כבוי כברירת מחדל בתקופת הבדיקות.
@@ -102,6 +103,7 @@ class DCard_Quotas {
 	const DEFAULT_DAILY_AI_CALL_LIMIT = 40;
 	const DEFAULT_MONTHLY_AI_BUDGET   = 150;
 	const DEFAULT_MIN_TURNS_BEFORE_SUMMARY = 5;
+	const DEFAULT_MAX_TURNS_BEFORE_SUMMARY = 8;
 
 	/**
 	 * מפתח-יחיד להגדרת כל מסלול בתשלום - משמש גם את ה-settings/sanitizers
@@ -251,6 +253,7 @@ class DCard_Quotas {
 			self::OPTION_REG_CHAT_LIMIT             => self::DEFAULT_REG_CHAT_LIMIT,
 			self::OPTION_DAILY_AI_CALL_LIMIT        => self::DEFAULT_DAILY_AI_CALL_LIMIT,
 			self::OPTION_MIN_TURNS_BEFORE_SUMMARY   => self::DEFAULT_MIN_TURNS_BEFORE_SUMMARY,
+			self::OPTION_MAX_TURNS_BEFORE_SUMMARY   => self::DEFAULT_MAX_TURNS_BEFORE_SUMMARY,
 			self::OPTION_NARKIS_MSG_CREDITS        => self::DEFAULT_NARKIS_MSG_CREDITS,
 			self::OPTION_NARKIS_CHAT_CREDITS        => self::DEFAULT_NARKIS_CHAT_CREDITS,
 			self::OPTION_NURIT_MSG_CREDITS          => self::DEFAULT_NURIT_MSG_CREDITS,
@@ -321,6 +324,12 @@ class DCard_Quotas {
 	public static function get_min_turns_before_summary() {
 		$value = (int) get_option( self::OPTION_MIN_TURNS_BEFORE_SUMMARY, self::DEFAULT_MIN_TURNS_BEFORE_SUMMARY );
 		return max( 1, min( 14, $value ) );
+	}
+
+	/** מקסימום הודעות לפני שהצעת סיכום נכפית (אם עוד לא הוצעה). לפחות המינימום. */
+	public static function get_max_turns_before_summary() {
+		$value = (int) get_option( self::OPTION_MAX_TURNS_BEFORE_SUMMARY, self::DEFAULT_MAX_TURNS_BEFORE_SUMMARY );
+		return max( self::get_min_turns_before_summary(), min( 14, $value ) );
 	}
 
 	public static function get_daily_ai_call_limit() {
@@ -522,6 +531,13 @@ class DCard_Quotas {
 						<td>
 							<input type="number" min="1" max="14" step="1" id="<?php echo esc_attr( self::OPTION_MIN_TURNS_BEFORE_SUMMARY ); ?>" name="<?php echo esc_attr( self::OPTION_MIN_TURNS_BEFORE_SUMMARY ); ?>" value="<?php echo esc_attr( self::get_min_turns_before_summary() ); ?>" class="small-text" />
 							<p class="description">מספר ההודעות שהמשתמש צריך לשלוח בשיחה המודרכת לפני שהקורא רשאי להציע לסכם. מתחת למספר הזה השיחה לא נסגרת מעצמה (חוץ מבקשה מפורשת של המשתמש לסיים). מעל המספר הקורא רק מציע, והמשתמש מחליט ("לסכם" / "להמשיך"). סגירה אוטומטית רק במקסימום (15 הודעות). טווח 1-14, ברירת מחדל 5.</p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="<?php echo esc_attr( self::OPTION_MAX_TURNS_BEFORE_SUMMARY ); ?>">מקסימום תשובות לפני הצעת סיכום</label></th>
+						<td>
+							<input type="number" min="1" max="14" step="1" id="<?php echo esc_attr( self::OPTION_MAX_TURNS_BEFORE_SUMMARY ); ?>" name="<?php echo esc_attr( self::OPTION_MAX_TURNS_BEFORE_SUMMARY ); ?>" value="<?php echo esc_attr( self::get_max_turns_before_summary() ); ?>" class="small-text" />
+							<p class="description">אם עד מספר ההודעות הזה הקורא עוד לא הציע לסכם, האתר מחייב אותו להציע בתשובה הזו (המשתמש עדיין מחליט). לא נמוך מהמינימום. טווח 1-14, ברירת מחדל 8.</p>
 						</td>
 					</tr>
 				</table>

@@ -133,6 +133,7 @@ class DCard_REST_Controller {
 	// הנחיות כלל "מינימום הודעות לפני הצעת סיכום" (§7.2ז). אחת מהן מצורפת לכל
 	// תור רגיל ב-/session/turn לפי turn_count - ר' session_turn_inner.
 	const SUMMARY_GUARD_INSTRUCTION = 'הנחיה זו גוברת על תהליך השיחה הרגיל שבסעיף 5, לתשובה הזו בלבד: עדיין מוקדם לסכם. אסור לך לסכם את השיחה, לתת מסר סיום, או להציע לסכם. end_session חייב להיות false ו-suggest_summary חייב להיות false. המשך בהעמקה הרגילה. שני חריגים בלבד: (א) המשתמש ביקש במפורש לסיים או לסכם (למשל "סיימתי", "תסכם", "זהו", "מספיק לי"): סכם וסגור לפי שלב ט׳, והחזר user_asked_to_end: true ו-end_session: true. (ב) המשתמש תקוע או לא משתף פעולה גם אחרי ניסיון אמיתי לעזור (שלב ז׳): אל תסגור. כתוב משקף קצר וחם בלי שום שאלה ובלי סימן שאלה (?), והחזר suggest_summary: true ו-suggest_summary_reason: "stuck" - האתר מוסיף בעצמו את ההצעה ואת הכפתורים.';
+	const SUMMARY_MUST_SUGGEST_INSTRUCTION = 'הנחיה נוספת, מחייבת: השיחה כבר ארוכה דיה. בתשובה הזו חובה להציע סיכום - כתוב רק משקף קצר וחם של מה שעלה עד עכשיו, בלי שאלה ובלי סימן שאלה (?), והחזר suggest_summary: true ו-suggest_summary_reason: "direction".';
 	const SUMMARY_SUGGEST_INSTRUCTION = 'הנחיה זו גוברת על תהליך השיחה הרגיל שבסעיף 5, לתשובה הזו בלבד: מותר עכשיו להציע סיכום, אבל אסור לך לסגור את השיחה בעצמך (end_session חייב להיות false, אלא אם המשתמש ביקש במפורש לסיים). אם נראה שהמשתמש הגיע להבנה או לכיוון ברור: כתוב רק משקף קצר וחם של מה שהוא אמר, בלי שום שאלה ובלי סימן שאלה (?), והחזר suggest_summary: true ו-suggest_summary_reason: "direction". האתר מוסיף בעצמו את שאלת ההצעה ואת הכפתורים "לסכם"/"להמשיך" - אל תכתוב אותם ואל תכתוב "סיכמתי". אם עדיין אין כיוון ברור, המשך להעמיק כרגיל עם suggest_summary: false. אם המשתמש תקוע או לא משתף פעולה גם אחרי ניסיון אמיתי לעזור: suggest_summary: true עם suggest_summary_reason: "stuck". חריג: אם המשתמש ביקש במפורש לסיים או לסכם - סכם וסגור לפי שלב ט׳, והחזר user_asked_to_end: true ו-end_session: true.';
 	const SUMMARY_NEAR_MAX_INSTRUCTION = 'הנחיה זו גוברת על תהליך השיחה הרגיל שבסעיף 5, לתשובה הזו בלבד: ההודעה הבאה של המשתמש תהיה האחרונה בשיחה, ואחריה תסכם. אסור לך לסגור או לסכם בתשובה הזו ואסור להציע לסכם (end_session: false, suggest_summary: false). כתוב תגובה קצרה וחמה למה שהמשתמש אמר, ואז שאל שאלת סגירה אחת בלבד: „מה הדבר האחד שתיקח מהשיחה הזו?” (בהתאמת מגדר: „תיקחי” לאישה). זו השאלה היחידה בתשובה, בלי שאלות נוספות. אל תכריז שזו הודעה אחרונה ואל תזכיר סיכום. חריג יחיד: אם המשתמש ביקש במפורש לסיים או לסכם - סכם וסגור, והחזר user_asked_to_end: true ו-end_session: true.';
 	const SUMMARY_NO_SELF_CLOSE_RETRY = 'הניסיון הקודם שלך לא היה תקין: סגרת את השיחה (end_session: true) בלי שהמשתמש ביקש לסיים. אסור לך לסגור בעצמך. כתוב ניסיון חדש: המשך את השיחה עם תגובה ושאלה פתוחה אחת, end_session: false, ובלי סיכום.';
@@ -1300,6 +1301,8 @@ class DCard_REST_Controller {
 		$can_suggest   = ( $new_turn_count >= $min_turns && $new_turn_count < self::SUMMARY_NEAR_MAX_TURN && $new_turn_count >= $blocked_until );
 		// "תקוע" רשאי להציע גם מתחת למינימום, אבל לא בצינון ולא ליד המקסימום.
 		$stuck_ok      = ( $new_turn_count < self::SUMMARY_NEAR_MAX_TURN && $new_turn_count >= $blocked_until );
+		// עד המקסימום עוד לא הוצע סיכום בסשן הזה - מחייבים להציע (המשתמש עדיין מחליט).
+		$must_suggest  = ( $can_suggest && $new_turn_count >= DCard_Quotas::get_max_turns_before_summary() && empty( $state['summary_ever_offered'] ) );
 
 		$state_payload = $this->build_state_payload( $session, array(
 			'current_card'   => null,
@@ -1319,7 +1322,7 @@ class DCard_REST_Controller {
 			$extra_instruction = self::CONTINUE_ACTION_INSTRUCTION;
 		} else {
 			if ( $can_suggest ) {
-				$summary_instruction = self::SUMMARY_SUGGEST_INSTRUCTION;
+				$summary_instruction = self::SUMMARY_SUGGEST_INSTRUCTION . ( $must_suggest ? ' ' . self::SUMMARY_MUST_SUGGEST_INSTRUCTION : '' );
 			} elseif ( $new_turn_count >= self::SUMMARY_NEAR_MAX_TURN ) {
 				$summary_instruction = self::SUMMARY_NEAR_MAX_INSTRUCTION;
 			} else {
@@ -1411,7 +1414,7 @@ class DCard_REST_Controller {
 		if ( ! $asked_to_end ) {
 			$data = $this->enforce_card_turn_floor( $data, $new_card_turn_count, $is_final_turn );
 		}
-		$data = $this->enforce_summary_policy( $data, $turn_action, $is_final_turn, $asked_to_end, $can_suggest, $stuck_ok );
+		$data = $this->enforce_summary_policy( $data, $turn_action, $is_final_turn, $asked_to_end, $can_suggest, $stuck_ok, $must_suggest, $new_turn_count >= $min_turns );
 		$data['speak'] = self::personalize_summary_closing( (string) $data['speak'], $session['user_name'] );
 
 		// turn_count and card_turn_count are server-owned; everything else in
@@ -1427,6 +1430,9 @@ class DCard_REST_Controller {
 			DCard_DB::update_state( $session_token, array( 'summary_blocked_until' => $new_turn_count + self::SUMMARY_COOLDOWN_TURNS ) );
 		} elseif ( ! $is_button_action ) {
 			$summary_state = array( 'summary_offered_at' => ! empty( $data['suggest_summary'] ) ? $new_turn_count : 0 );
+			if ( ! empty( $data['suggest_summary'] ) ) {
+				$summary_state['summary_ever_offered'] = true;
+			}
 			if ( $offer_ignored ) {
 				$summary_state['summary_blocked_until'] = $blocked_until;
 			}
@@ -1512,7 +1518,7 @@ class DCard_REST_Controller {
 	 *    סיכום (suggest_summary) מותרת רק כש-$can_suggest, או כשהמודל סימן
 	 *    "תקוע" (stuck) - גם מתחת למינימום, אבל לא בצינון ולא ליד המקסימום.
 	 */
-	private function enforce_summary_policy( array $data, $turn_action, $is_final_turn, $asked_to_end, $can_suggest, $stuck_ok ) {
+	private function enforce_summary_policy( array $data, $turn_action, $is_final_turn, $asked_to_end, $can_suggest, $stuck_ok, $must_suggest = false, $past_min = false ) {
 		$reason = isset( $data['suggest_summary_reason'] ) ? (string) $data['suggest_summary_reason'] : '';
 		$suggest = isset( $data['suggest_summary'] ) && true === $data['suggest_summary'];
 		$data['suggest_summary']        = false;
@@ -1545,11 +1551,18 @@ class DCard_REST_Controller {
 			$data['end_session'] = false;
 		}
 
+		// הצעה כפויה (עבר המקסימום ועוד לא הוצעה): גם אם המודל לא סימן, מציעים.
+		if ( $must_suggest && ! $suggest && empty( $data['end_session'] ) && 'request_card_draw' !== $data['next_action'] ) {
+			$suggest = true;
+			$reason  = 'direction';
+		}
+
 		if ( ! empty( $data['end_session'] ) || 'request_card_draw' === $data['next_action'] || ! $suggest ) {
 			return $data;
 		}
 
-		$reason = ( 'stuck' === $reason ) ? 'stuck' : 'direction';
+		// ניסוח "תקוע" רק מתחת למינימום; מהמינימום ומעלה - תמיד הניסוח הרגיל.
+		$reason = ( 'stuck' === $reason && ! $past_min ) ? 'stuck' : 'direction';
 		// "תקוע" מותר גם מתחת למינימום, אבל לא בצינון ולא ליד המקסימום - $can_suggest
 		// כולל את המינימום, לכן ל-stuck נבדקים רק שני התנאים האחרים בקריאה.
 		if ( ! $can_suggest && ! ( 'stuck' === $reason && $stuck_ok ) ) {
