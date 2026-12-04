@@ -86,7 +86,25 @@ class DCard_AI_Gateway {
 		self::$accumulated_usage['cache_write'] += $cache_write;
 	}
 
+	// המסלול של הקריאה הנוכחית ('message' | 'chat'), נקבע ב-run_turn_inner ונקרא
+	// ב-system_prompt() - כך אין צורך להעביר אותו דרך call_provider/call_*.
+	private static $current_reading_mode = 'chat';
+	// עותק מטמון לכל מסלול - ההוראות נטענות מהדיסק פעם אחת לבקשה.
+	private static $system_prompts = array();
+
+	/**
+	 * ההוראות לקורא. מסלול "קבלת מסר" ('message') מקבל את אותו קובץ בלי סעיף 5
+	 * ("תהליך השיחה", ~56% מהקובץ): זו הודעה בודדת וסגורה, ו-MESSAGE_MODE_INSTRUCTION
+	 * ממילא גוברת על כל תהליך השיחה. שאר המסלולים מקבלים את הקובץ המלא.
+	 * הקובץ עצמו נשאר מקור האמת היחיד - הסעיף נחתך בזמן הטעינה, לא שמור בנפרד.
+	 * אם סימוני הסעיף לא נמצאו (הקובץ נערך) - נופלים בבטחה לקובץ המלא.
+	 */
 	private static function system_prompt() {
+		$mode = ( 'message' === self::$current_reading_mode ) ? 'message' : 'full';
+		if ( isset( self::$system_prompts[ $mode ] ) ) {
+			return self::$system_prompts[ $mode ];
+		}
+
 		if ( null === self::$system_prompt ) {
 			$path = DCARD_PLUGIN_DIR . 'agent-brain-instructions.md';
 			self::$system_prompt = file_exists( $path ) ? file_get_contents( $path ) : '';
@@ -95,7 +113,31 @@ class DCard_AI_Gateway {
 				DCard_Logger::error( 'agent-brain-instructions.md is missing or empty', array( 'path' => $path ) );
 			}
 		}
-		return self::$system_prompt;
+
+		$prompt = self::$system_prompt;
+		if ( 'message' === $mode ) {
+			$prompt = self::without_conversation_process( $prompt );
+		}
+		self::$system_prompts[ $mode ] = $prompt;
+		return $prompt;
+	}
+
+	/** מחליף את גוף סעיף 5 (עד כותרת סעיף 6) בהערה קצרה. הקובץ המלא אם הסימונים חסרים. */
+	private static function without_conversation_process( $full ) {
+		$start = strpos( $full, "
+## 5." );
+		$end   = ( false === $start ) ? false : strpos( $full, "
+## 6.", $start + 1 );
+		if ( false === $start || false === $end ) {
+			DCard_Logger::warning( 'agent-brain-instructions.md: section 5/6 markers not found - message mode falls back to the full instructions' );
+			return $full;
+		}
+		$note = "
+## 5. תהליך השיחה
+
+סעיף זה אינו חל על הקריאה הזו: זה מסלול \"קבלת מסר\" - הודעה בודדת וסגורה, בלי תהליך שיחה רב-שלבי. פעל לפי ההנחיה הייעודית למסלול זה שמצורפת בהמשך. הפניות לשלבי שיחה (א-י) בסעיפים אחרים אינן רלוונטיות כאן.
+";
+		return substr( $full, 0, $start ) . $note . substr( $full, $end );
 	}
 
 	/**
@@ -135,6 +177,7 @@ class DCard_AI_Gateway {
 		// turns קודמים (DCard_DB::add_token_usage בצד הקורא כבר עושה את
 		// ההצטברות לכל הסשן).
 		self::$accumulated_usage = array( 'input' => 0, 'output' => 0, 'cache_read' => 0, 'cache_write' => 0 );
+		self::$current_reading_mode = $reading_mode; // ר' system_prompt()
 
 		$model    = DCard_Settings::get_model_for_mode( $reading_mode );
 		$provider = DCard_Settings::get_provider_for_model( $model );
