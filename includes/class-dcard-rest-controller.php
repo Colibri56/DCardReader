@@ -864,6 +864,8 @@ class DCard_REST_Controller {
 		// further down (ר' ההערה שם - אותה בעיה בדיוק עם reading_mode/card_turn_count).
 		$tokens_in  = 0;
 		$tokens_out = 0;
+		$cache_read_tokens  = 0;
+		$cache_write_tokens = 0;
 		if ( 'chat' === $mode ) {
 			$data = array(
 				'speak'         => $is_additional_card
@@ -938,6 +940,8 @@ class DCard_REST_Controller {
 			// הוא קריאה אמיתית שצרכה טוקנים, בלי קשר אם תוכנו בסוף נבחר).
 			$tokens_in  = isset( $result['usage']['input'] ) ? (int) $result['usage']['input'] : 0;
 			$tokens_out = isset( $result['usage']['output'] ) ? (int) $result['usage']['output'] : 0;
+			$cache_read_tokens  = isset( $result['usage']['cache_read'] ) ? (int) $result['usage']['cache_read'] : 0;
+			$cache_write_tokens = isset( $result['usage']['cache_write'] ) ? (int) $result['usage']['cache_write'] : 0;
 
 			// תיקון (ר' ההערה המלאה ליד MESSAGE_MODE_CLOSING_LINE למעלה):
 			// אכיפה בקוד, לא רק הוראה למודל. ה-else הזה (שורה 514) רץ רק
@@ -963,6 +967,8 @@ class DCard_REST_Controller {
 					);
 					$tokens_in  += isset( $retry_result['usage']['input'] ) ? (int) $retry_result['usage']['input'] : 0;
 					$tokens_out += isset( $retry_result['usage']['output'] ) ? (int) $retry_result['usage']['output'] : 0;
+					$cache_read_tokens  += isset( $retry_result['usage']['cache_read'] ) ? (int) $retry_result['usage']['cache_read'] : 0;
+					$cache_write_tokens += isset( $retry_result['usage']['cache_write'] ) ? (int) $retry_result['usage']['cache_write'] : 0;
 					if ( $retry_result['ok'] ) {
 						$retry_data = $this->enforce_end_session_consistency( $retry_result['data'] );
 						if ( isset( $retry_data['speak'] ) && is_string( $retry_data['speak'] ) ) {
@@ -1053,8 +1059,8 @@ class DCard_REST_Controller {
 		// persist_memory_update, שדורס אותו בחזרה לערך הישן כי הוא כותב
 		// עותק מלא של $session['state'] הישן (מלפני הבקשה הזו) על גבי מה
 		// שכבר נכתב ל-DB. חייב לרוץ אחרי, בדיוק כמו reading_mode/card_turn_count.
-		$call_cost_usd = self::estimate_cost( $model, $tokens_in, $tokens_out );
-		DCard_DB::add_token_usage( $session_token, $tokens_in, $tokens_out, $call_cost_usd );
+		$call_cost_usd = self::estimate_cost( $model, $tokens_in, $tokens_out, $cache_read_tokens, $cache_write_tokens );
+		DCard_DB::add_token_usage( $session_token, $tokens_in, $tokens_out, $call_cost_usd, $cache_read_tokens, $cache_write_tokens );
 		// תיקון (התבקש: מגבלת קריאות יומית + תקרת תקציב חודשית) - רישום
 		// קבוע ל-wp_dcard_usage_logs, שעד כה היה מוכן אבל אף פעם לא נקרא
 		// בפועל (ר' ההערה בראש class-dcard-usage-logs.php). $tokens_in/out
@@ -1077,6 +1083,8 @@ class DCard_REST_Controller {
 				'llm_model'     => $provider ? DCard_Analytics::ai_label( array( array( 'provider' => $provider, 'model' => $model ) ) ) : '',
 				'tokens_in'     => $tokens_in,
 				'tokens_out'    => $tokens_out,
+				'cache_read_tokens'  => $cache_read_tokens,
+				'cache_write_tokens' => $cache_write_tokens,
 				'cost_usd'      => $call_cost_usd,
 				'platform'      => self::session_platform( $session ),
 			) );
@@ -1252,6 +1260,7 @@ class DCard_REST_Controller {
 			$closing = 'אני מקווה שהשיחה בינינו הועילה לך ואשמח להיפגש שוב.';
 			DCard_DB::append_transcript_entry( $session_token, array( 'role' => 'user', 'text' => $message ) );
 			DCard_DB::append_transcript_entry( $session_token, array( 'role' => 'assistant', 'text' => $closing ) );
+			self::close_session_by_agent( $session_token, $device_token );
 			return new WP_REST_Response( array(
 				'aiReply'    => $closing,
 				'endSession' => true,
@@ -1365,6 +1374,8 @@ class DCard_REST_Controller {
 		// נכשל - האתר כופה end_session=false (ר' enforce_summary_policy).
 		$retry_tokens_in  = 0;
 		$retry_tokens_out = 0;
+		$retry_cache_read  = 0;
+		$retry_cache_write = 0;
 		if ( ! empty( $data['end_session'] ) && ! $is_final_turn && 'summarize' !== $turn_action && ! $asked_to_end ) {
 			DCard_Logger::warning( 'Model closed the session by itself without a user request - retrying once', array(
 				'session_token' => $session_token,
@@ -1373,6 +1384,8 @@ class DCard_REST_Controller {
 			$retry_result = DCard_AI_Gateway::run_turn( $state_payload, $extra_instruction . ' ' . self::SUMMARY_NO_SELF_CLOSE_RETRY, 'chat' );
 			$retry_tokens_in  = isset( $retry_result['usage']['input'] ) ? (int) $retry_result['usage']['input'] : 0;
 			$retry_tokens_out = isset( $retry_result['usage']['output'] ) ? (int) $retry_result['usage']['output'] : 0;
+			$retry_cache_read  = isset( $retry_result['usage']['cache_read'] ) ? (int) $retry_result['usage']['cache_read'] : 0;
+			$retry_cache_write = isset( $retry_result['usage']['cache_write'] ) ? (int) $retry_result['usage']['cache_write'] : 0;
 			if ( $retry_result['ok'] ) {
 				$retry_data = $this->enforce_end_session_consistency( $retry_result['data'] );
 				$retry_data = $this->enforce_card_cap_consistency( $retry_data, count( $session['drawn_cards'] ), $session['user_gender'] );
@@ -1413,8 +1426,10 @@ class DCard_REST_Controller {
 		// שנכתב לפניו.
 		$turn_tokens_in  = ( isset( $result['usage']['input'] ) ? (int) $result['usage']['input'] : 0 ) + $retry_tokens_in;
 		$turn_tokens_out = ( isset( $result['usage']['output'] ) ? (int) $result['usage']['output'] : 0 ) + $retry_tokens_out;
-		$turn_cost_usd   = self::estimate_cost( $result['model'], $turn_tokens_in, $turn_tokens_out );
-		DCard_DB::add_token_usage( $session_token, $turn_tokens_in, $turn_tokens_out, $turn_cost_usd );
+		$turn_cache_read  = ( isset( $result['usage']['cache_read'] ) ? (int) $result['usage']['cache_read'] : 0 ) + $retry_cache_read;
+		$turn_cache_write = ( isset( $result['usage']['cache_write'] ) ? (int) $result['usage']['cache_write'] : 0 ) + $retry_cache_write;
+		$turn_cost_usd   = self::estimate_cost( $result['model'], $turn_tokens_in, $turn_tokens_out, $turn_cache_read, $turn_cache_write );
+		DCard_DB::add_token_usage( $session_token, $turn_tokens_in, $turn_tokens_out, $turn_cost_usd, $turn_cache_read, $turn_cache_write );
 		// ר' ההערה המקבילה ב-session_card_selected_inner - אותו רישום ל-usage_logs.
 		if ( $turn_tokens_in || $turn_tokens_out ) {
 			DCard_Usage_Logs::log( $registered_user ? $registered_user['id'] : null, $result['model'], $turn_tokens_in, $turn_tokens_out, $turn_cost_usd );
@@ -1429,6 +1444,8 @@ class DCard_REST_Controller {
 				'llm_model'     => DCard_Analytics::ai_label( array( array( 'provider' => $result['provider'], 'model' => $result['model'] ) ) ),
 				'tokens_in'     => $turn_tokens_in,
 				'tokens_out'    => $turn_tokens_out,
+				'cache_read_tokens'  => $turn_cache_read,
+				'cache_write_tokens' => $turn_cache_write,
 				'cost_usd'      => $turn_cost_usd,
 				'platform'      => self::session_platform( $session ),
 			) );
@@ -1447,6 +1464,12 @@ class DCard_REST_Controller {
 
 		// ר' ההערה למעלה - קרדיט אחד = סשן אחד, כבר נגבה (אם בכלל) על
 		// הקלף הראשון ב-session_card_selected_inner. אין עוד גביה כאן.
+
+		// הקורא סגר (או ההודעה ה-15, שהפרונט נועל אחריה את התיבה בכל מקרה):
+		// רושמים את סוף הסשן וסך העלות עכשיו, אחרי שהטוקנים והתמליל נשמרו.
+		if ( ! empty( $data['end_session'] ) || ( ! $is_button_action && $new_turn_count >= 15 ) ) {
+			self::close_session_by_agent( $session_token, $device_token );
+		}
 
 		// §7.2ד "שינוי נושא באמצע דיאלוג": הקורא מציע קריאה חדשה במקום
 		// לענות, והפרונט מציג מתחת להודעה כפתור "שאלה חדשה". רק true
@@ -1549,7 +1572,7 @@ class DCard_REST_Controller {
 		$email         = $email_raw ? sanitize_email( $email_raw ) : '';
 		$card_images   = $this->sanitize_card_image_urls( $request->get_param( 'cardImages' ) );
 		$exit_type     = sanitize_text_field( (string) $request->get_param( 'exit_type' ) );
-		if ( ! in_array( $exit_type, array( 'explicit', 'abandoned' ), true ) ) {
+		if ( ! in_array( $exit_type, array( 'explicit', 'abandoned' ), true ) ) { // agent_closed נקבע רק בשרת (ר' close_session_by_agent), לא מקריאת לקוח
 			$exit_type = 'explicit';
 		}
 
@@ -1600,8 +1623,10 @@ class DCard_REST_Controller {
 			return new WP_REST_Response( array( 'success' => false, 'error' => 'הכתובת לא נראית תקינה' ), 400 );
 		}
 
+		// מותר גם לסשן שכבר נסגר (completed) - אחרי שהקורא סגר, המשתמש עדיין יכול
+		// לבקש את השיחה במייל. סשנים completed נשמרים 48 שעות לפני המחיקה.
 		$session = DCard_DB::get_session( $session_token );
-		if ( ! $session || 'active' !== $session['status'] ) {
+		if ( ! $session || ! in_array( $session['status'], array( 'active', 'completed' ), true ) ) {
 			return new WP_REST_Response( array( 'success' => false, 'error' => 'סשן לא נמצא או שאינו פעיל' ), 404 );
 		}
 
@@ -1638,7 +1663,7 @@ class DCard_REST_Controller {
 	 *
 	 * מחזיר bool - האם נשלח בפועל מייל עם תמלול השיחה (email_sent).
 	 */
-	private static function finalize_session( array $session, $session_token, $exit_type, $email, array $card_images = array(), $device_token = null ) {
+	private static function finalize_session( array $session, $session_token, $exit_type, $email, array $card_images = array(), $device_token = null, $mark_completed = true ) {
 		$email_sent       = false;
 		$is_message_mode  = 'message' === ( isset( $session['state']['reading_mode'] ) ? $session['state']['reading_mode'] : null );
 
@@ -1664,7 +1689,17 @@ class DCard_REST_Controller {
 			}
 		}
 
-		DCard_DB::set_status( $session_token, 'completed' );
+		if ( $mark_completed ) {
+			DCard_DB::set_status( $session_token, 'completed' );
+		}
+
+		// אידמפוטנטי: session_completed (וסך העלות) נרשם פעם אחת בלבד לכל סשן.
+		// הקורא סגר (agent_closed) ואז המשתמש לחץ "סיום השיחה" / עזב את הדף /
+		// ה-cron עבר - כל אלה עדיין שולחים מייל ומסמנים completed, אבל לא כותבים
+		// שורה שנייה.
+		if ( ! empty( $session['state']['completed_tracked'] ) ) {
+			return $email_sent;
+		}
 
 		// Beta-testing analytics (Settings > DCard AI > Analytics Webhook URL) -
 		// fire-and-forget, no-op if no URL is configured.
@@ -1691,6 +1726,8 @@ class DCard_REST_Controller {
 			'exit_type'          => $exit_type,
 			'tokens_in'          => isset( $session['state']['tokens_in'] ) ? (int) $session['state']['tokens_in'] : 0,
 			'tokens_out'         => isset( $session['state']['tokens_out'] ) ? (int) $session['state']['tokens_out'] : 0,
+			'cache_read_tokens'  => isset( $session['state']['tokens_cache_read'] ) ? (int) $session['state']['tokens_cache_read'] : 0,
+			'cache_write_tokens' => isset( $session['state']['tokens_cache_write'] ) ? (int) $session['state']['tokens_cache_write'] : 0,
 			// תיקון (התבקש: "עלות הסשן") - סך כל עלויות ה-ai_usage של הסשן
 			// הזה יחד (ר' DCard_DB::add_token_usage) - אותה עמודת Cost כמו
 			// ב-ai_usage, רק מצטבר. 0 כאן (לא '') הוא ערך תקין ואמיתי -
@@ -1707,8 +1744,25 @@ class DCard_REST_Controller {
 			'email_requested'    => ( $email && is_email( $email ) ) ? 'Yes' : '',
 			'email_sent'         => $email_sent ? 'Yes' : '',
 		) );
+		DCard_DB::update_state( $session_token, array( 'completed_tracked' => true ) );
 
 		return $email_sent;
+	}
+
+	/**
+	 * הקורא סגר את השיחה (end_session, לחיצה על "לסכם", בקשה לסיים, או ההודעה
+	 * ה-15): רושמים session_completed + סך העלות מיד, עם exit_type='agent_closed'.
+	 * הסשן נשאר 'active' במכוון - כך שפעולות אחרי הסגירה (קלף נוסף, "סיום
+	 * השיחה", שליחה במייל) ממשיכות לעבוד כמו קודם; finalize_session בקריאה
+	 * מאוחרת יותר לא יכפיל את השורה (completed_tracked). נקרא אחרי שכל
+	 * הטוקנים והתמליל נשמרו, והסשן נקרא מחדש כדי שהעלות תהיה הסופית.
+	 */
+	private static function close_session_by_agent( $session_token, $device_token ) {
+		$fresh = DCard_DB::get_session( $session_token );
+		if ( ! $fresh || ! empty( $fresh['state']['completed_tracked'] ) ) {
+			return;
+		}
+		self::finalize_session( $fresh, $session_token, 'agent_closed', '', array(), $device_token, false );
 	}
 
 	/**
@@ -3363,7 +3417,7 @@ class DCard_REST_Controller {
 	 * נכונות גם אם תעריפים ישתנו בעתיד. '' (לא 0) כשאין תעריף למודל הזה -
 	 * מבדיל בין "עלה 0$" לבין "לא נמדד", חשוב כדי לא להטעות בסיכומים.
 	 */
-	private static function estimate_cost( $model_id, $tokens_in, $tokens_out ) {
+	private static function estimate_cost( $model_id, $tokens_in, $tokens_out, $cache_read = 0, $cache_write = 0 ) {
 		$price = DCard_Settings::get_model_price( $model_id );
 		if ( null === $price ) {
 			// תיקון אבחון (דווח בפועל: "Cost $" ריק ב-Google Sheets ל-gpt-6.1-sol
@@ -3379,7 +3433,14 @@ class DCard_REST_Controller {
 			) );
 			return '';
 		}
-		$cost = ( $tokens_in / 1000000 ) * $price['input'] + ( $tokens_out / 1000000 ) * $price['output'];
+		// $tokens_in כולל את טוקני המטמון; כל חלק מתומחר בתעריף שלו (ר' get_model_price).
+		$cache_read   = max( 0, (int) $cache_read );
+		$cache_write  = max( 0, (int) $cache_write );
+		$plain_input  = max( 0, (int) $tokens_in - $cache_read - $cache_write );
+		$cost = ( $plain_input / 1000000 ) * $price['input']
+			+ ( $cache_read / 1000000 ) * $price['cache_read']
+			+ ( $cache_write / 1000000 ) * $price['cache_write']
+			+ ( $tokens_out / 1000000 ) * $price['output'];
 		return round( $cost, 6 );
 	}
 

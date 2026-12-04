@@ -244,7 +244,7 @@ class DCard_DB {
 	 * retry על JSON לא תקין). get_session נקרא כאן בנפרד (לא update_state)
 	 * כדי לקרוא ולעדכן באותה פעולה בלי round-trip כפול.
 	 */
-	public static function add_token_usage( $session_token, $input_tokens, $output_tokens, $cost_usd = 0 ) {
+	public static function add_token_usage( $session_token, $input_tokens, $output_tokens, $cost_usd = 0, $cache_read_tokens = 0, $cache_write_tokens = 0 ) {
 		if ( ! $input_tokens && ! $output_tokens ) {
 			return;
 		}
@@ -257,6 +257,9 @@ class DCard_DB {
 		$state                = $session['state'];
 		$state['tokens_in']   = ( isset( $state['tokens_in'] ) ? (int) $state['tokens_in'] : 0 ) + (int) $input_tokens;
 		$state['tokens_out']  = ( isset( $state['tokens_out'] ) ? (int) $state['tokens_out'] : 0 ) + (int) $output_tokens;
+		// החלק מתוך tokens_in שנקרא מהמטמון / נכתב למטמון (ר' DCard_AI_Gateway::accumulate_usage).
+		$state['tokens_cache_read']  = ( isset( $state['tokens_cache_read'] ) ? (int) $state['tokens_cache_read'] : 0 ) + (int) $cache_read_tokens;
+		$state['tokens_cache_write'] = ( isset( $state['tokens_cache_write'] ) ? (int) $state['tokens_cache_write'] : 0 ) + (int) $cache_write_tokens;
 		// תיקון (התבקש: "עלות הסשן" בשורת session_completed, לא רק לכל
 		// קריאה בודדת ב-ai_usage) - $cost_usd כאן כבר '' (לא 0) כשלמודל
 		// אין תעריף (ר' DCard_Settings::get_model_price()) - '' + מספר ב-

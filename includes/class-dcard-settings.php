@@ -136,11 +136,23 @@ class DCard_Settings {
 						? (float) $entry['output_price_per_million']
 						: null;
 
+					// אופציונלי: מחיר טוקן מטמון (USD ל-1M). בלי זה - ברירת מחדל לפי
+					// ספק ב-get_model_price() (Claude: קריאה 0.1x וכתיבה 1.25x מהקלט;
+					// ספקים אחרים: כמו קלט רגיל, כלומר בלי הנחה, עד שמוגדר כאן).
+					$cache_read_price  = isset( $entry['cache_read_price_per_million'] ) && is_numeric( $entry['cache_read_price_per_million'] )
+						? (float) $entry['cache_read_price_per_million']
+						: null;
+					$cache_write_price = isset( $entry['cache_write_price_per_million'] ) && is_numeric( $entry['cache_write_price_per_million'] )
+						? (float) $entry['cache_write_price_per_million']
+						: null;
+
 					$choices[ $id ] = array(
 						'label'         => $verified ? $label : ( $label . ' (לא מאומת)' ),
 						'provider'      => $provider,
 						'input_price'   => $input_price,
 						'output_price'  => $output_price,
+						'cache_read_price'  => $cache_read_price,
+						'cache_write_price' => $cache_write_price,
 					);
 				}
 			}
@@ -177,9 +189,18 @@ class DCard_Settings {
 		if ( null === $entry['input_price'] || null === $entry['output_price'] ) {
 			return null;
 		}
+		$is_claude = ( isset( $entry['provider'] ) && 'claude' === $entry['provider'] );
+		$cache_read  = isset( $entry['cache_read_price'] ) && null !== $entry['cache_read_price']
+			? $entry['cache_read_price']
+			: ( $is_claude ? $entry['input_price'] * 0.1 : $entry['input_price'] );
+		$cache_write = isset( $entry['cache_write_price'] ) && null !== $entry['cache_write_price']
+			? $entry['cache_write_price']
+			: ( $is_claude ? $entry['input_price'] * 1.25 : $entry['input_price'] );
 		return array(
-			'input'  => $entry['input_price'],
-			'output' => $entry['output_price'],
+			'input'       => $entry['input_price'],
+			'output'      => $entry['output_price'],
+			'cache_read'  => $cache_read,
+			'cache_write' => $cache_write,
 		);
 	}
 

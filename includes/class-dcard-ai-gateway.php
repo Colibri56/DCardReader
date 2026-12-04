@@ -55,25 +55,35 @@ class DCard_AI_Gateway {
 	// צורכת טוקנים משלה, וכולן צריכות להצטבר יחד לאותו turn. מתאפס בתחילת
 	// כל run_turn_inner() חדש (לא מצטבר בין turns - זה תפקיד
 	// DCard_DB::add_token_usage בצד הקורא).
-	private static $accumulated_usage = array( 'input' => 0, 'output' => 0 );
+	// 'input' = סך כל טוקני הקלט (כולל המטמון, כמו תמיד); 'cache_read'/'cache_write'
+	// = החלק ממנו שנקרא מהמטמון / נכתב למטמון (Claude: cache_read_input_tokens /
+	// cache_creation_input_tokens; OpenAI: prompt_tokens_details.cached_tokens).
+	// נחוצים לתמחור נכון - ר' DCard_Rest_Controller::estimate_cost().
+	private static $accumulated_usage = array( 'input' => 0, 'output' => 0, 'cache_read' => 0, 'cache_write' => 0 );
 
 	private static function accumulate_usage( $provider, array $usage ) {
+		$cache_read  = 0;
+		$cache_write = 0;
 		if ( 'claude' === $provider ) {
 			// cache_creation/cache_read - גם הם טוקני קלט בפועל (מחויבים בתעריף
-			// מופחת, אבל עדיין טוקנים אמיתיים) - נספרים כקלט, לא מתעלמים מהם.
-			$input  = ( isset( $usage['input_tokens'] ) ? (int) $usage['input_tokens'] : 0 )
-				+ ( isset( $usage['cache_creation_input_tokens'] ) ? (int) $usage['cache_creation_input_tokens'] : 0 )
-				+ ( isset( $usage['cache_read_input_tokens'] ) ? (int) $usage['cache_read_input_tokens'] : 0 );
+			// אחר) - נספרים בקלט הכולל, וגם בנפרד לצורך תמחור.
+			$cache_write = isset( $usage['cache_creation_input_tokens'] ) ? (int) $usage['cache_creation_input_tokens'] : 0;
+			$cache_read  = isset( $usage['cache_read_input_tokens'] ) ? (int) $usage['cache_read_input_tokens'] : 0;
+			$input  = ( isset( $usage['input_tokens'] ) ? (int) $usage['input_tokens'] : 0 ) + $cache_write + $cache_read;
 			$output = isset( $usage['output_tokens'] ) ? (int) $usage['output_tokens'] : 0;
 		} elseif ( 'gemini' === $provider ) {
-			$input  = isset( $usage['promptTokenCount'] ) ? (int) $usage['promptTokenCount'] : 0;
-			$output = isset( $usage['candidatesTokenCount'] ) ? (int) $usage['candidatesTokenCount'] : 0;
-		} else { // openai
-			$input  = isset( $usage['prompt_tokens'] ) ? (int) $usage['prompt_tokens'] : 0;
-			$output = isset( $usage['completion_tokens'] ) ? (int) $usage['completion_tokens'] : 0;
+			$input      = isset( $usage['promptTokenCount'] ) ? (int) $usage['promptTokenCount'] : 0;
+			$output     = isset( $usage['candidatesTokenCount'] ) ? (int) $usage['candidatesTokenCount'] : 0;
+			$cache_read = isset( $usage['cachedContentTokenCount'] ) ? (int) $usage['cachedContentTokenCount'] : 0;
+		} else { // openai - prompt_tokens כולל את החלק שהגיע מהמטמון האוטומטי
+			$input      = isset( $usage['prompt_tokens'] ) ? (int) $usage['prompt_tokens'] : 0;
+			$output     = isset( $usage['completion_tokens'] ) ? (int) $usage['completion_tokens'] : 0;
+			$cache_read = isset( $usage['prompt_tokens_details']['cached_tokens'] ) ? (int) $usage['prompt_tokens_details']['cached_tokens'] : 0;
 		}
-		self::$accumulated_usage['input']  += $input;
-		self::$accumulated_usage['output'] += $output;
+		self::$accumulated_usage['input']       += $input;
+		self::$accumulated_usage['output']      += $output;
+		self::$accumulated_usage['cache_read']  += $cache_read;
+		self::$accumulated_usage['cache_write'] += $cache_write;
 	}
 
 	private static function system_prompt() {
@@ -124,7 +134,7 @@ class DCard_AI_Gateway {
 		// ר' ההערה ליד ההכרזה - מתאפס בתחילת כל turn, כדי לא להצטבר על פני
 		// turns קודמים (DCard_DB::add_token_usage בצד הקורא כבר עושה את
 		// ההצטברות לכל הסשן).
-		self::$accumulated_usage = array( 'input' => 0, 'output' => 0 );
+		self::$accumulated_usage = array( 'input' => 0, 'output' => 0, 'cache_read' => 0, 'cache_write' => 0 );
 
 		$model    = DCard_Settings::get_model_for_mode( $reading_mode );
 		$provider = DCard_Settings::get_provider_for_model( $model );
