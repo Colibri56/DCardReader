@@ -2345,7 +2345,7 @@
     // מוצג בקטן ואפור בתחתית תפריט ה-☰ (kb-version-marker), ונכתב גם
     // ל-console בכל טעינת עמוד - כדי שאפשר לוודא מהר, גם בלי לפתוח
     // DevTools, שגרסת ה-staging שנבדקת היא באמת זו שהודבקה לאחרונה.
-    const KB_VERSION = '2026-12-04 12:00';
+    const KB_VERSION = '2026-12-04 18:00';
     console.log('[DCard] KB_VERSION =', KB_VERSION);
 
     // ============================================================
@@ -2919,6 +2919,9 @@
     // (למטה) ידע לדלג - אחרת כל סיום מפורש היה נספר *גם* כ"נטישה" בטעות,
     // כי ניווט/reload עצמו תמיד מפעיל pagehide בנוסף.
     let sessionEndedExplicitly = false;
+    // נדלק ב-lockChatInput (הקורא סגר / מגבלה / פג תוקף): מכאן "צריך עוד קלף?"
+    // לא מוצג שוב, גם אם זרימה אחרת מנסה לחשוף אותו.
+    let kbConversationClosed = false;
 
     // תיקון יחידת מדידה (Quota Management): "סשן" = שאלה אחת שנשאלה
     // בתיבת הטקסט הראשית, שבעקבותיה יוצאים לערבוב ועד 3 קלפים - זו
@@ -5537,7 +5540,7 @@
             kbActionsHiddenForTyping = false;
         }
         if (kbExtraCardHiddenForTyping) {
-            btnExtraCard.style.display = 'block';
+            btnExtraCard.style.display = kbConversationClosed ? 'none' : 'block';
             kbExtraCardHiddenForTyping = false;
         }
         btnSend.disabled = chatInput.value.trim() === '';
@@ -6233,7 +6236,7 @@
         // (chatModeActive, נבדק גם ב-offerDeepenIntoChat שחושף אותו) ונעלם
         // לגמרי אחרי הקלף השלישי.
         if (drawnCards.length < MAX_CARDS) {
-            btnExtraCard.style.display = chatModeActive ? 'block' : 'none';
+            btnExtraCard.style.display = (chatModeActive && !kbConversationClosed) ? 'block' : 'none';
             btnExtraCard.disabled = false;
         } else {
             btnExtraCard.style.display = 'none';
@@ -6429,6 +6432,10 @@
     // המונה מתאפס ממילא בכל טעינה מחדש של העמוד ("שאלה חדשה" עושה location.reload()).
     function lockChatInput(message) {
         chatInputArea.style.display = 'none';
+        // השיחה נסגרה - מסתירים את "צריך עוד קלף?" (הסשן נשאר active בשרת, אבל
+        // אין עוד קלף אחרי סגירה).
+        kbConversationClosed = true;
+        btnExtraCard.style.display = 'none';
 
         // תיקון: "השורה בתחתית תיבת השיחה נראית מיותרת" - הסוכן עצמו כבר
         // כותב משפט סגירה מפורש בתוך ההודעה האחרונה שלו (ר' agent-brain-
@@ -6659,7 +6666,7 @@
             // תיקון: אותו חשיפה רטרואקטיבית של כפתור "קלף נוסף" כמו ב-
             // btnPathChat - גם כאן (העמקה ממסר לשיחה) יכול להיות קלף כבר
             // מוצג על המסך עם הכפתור מוסתר.
-            if (drawnCards.length < MAX_CARDS) btnExtraCard.style.display = 'block';
+            if (drawnCards.length < MAX_CARDS && !kbConversationClosed) btnExtraCard.style.display = 'block';
             // תיקון יחידת מדידה: אם הסשן הזה "התעמק" לשיחה פתוחה אחרי
             // קבלת מסר (היה כבר נספר כ-anonMsgCount, ר' runCardAI) -
             // countSessionIfNeeded לא עושה כלום (currentSessionCounted
