@@ -142,6 +142,8 @@ class DCard_REST_Controller {
 
 	// כמה הודעות משתמש אחרי "להמשיך" אסור להציע סיכום שוב.
 	const SUMMARY_COOLDOWN_TURNS = 3;
+	// כמה הודעות "תיקון אי-הבנה" בסשן לא נספרות למינימום (clarification מהמודל).
+	const CLARIFICATION_UNCOUNTED_MAX = 2;
 	// מהמספר הזה (turn_count) ומעלה לא מציעים סיכום - ההודעה הבאה היא האחרונה (15).
 	const SUMMARY_NEAR_MAX_TURN = 14;
 
@@ -722,7 +724,9 @@ class DCard_REST_Controller {
 			), 403 );
 		}
 
-		if ( $registered_user && DCard_Usage_Logs::count_calls_today( $registered_user['id'] ) >= DCard_Quotas::get_daily_ai_call_limit() ) {
+		// המגבלה היומית נבדקת רק בתחילת שיחה (הקלף הראשון) - שיחה שהתחילה ממשיכה עד הסוף.
+		// מנהל (manage_options) פטור.
+		if ( $registered_user && $is_first_card_draw && ! current_user_can( 'manage_options' ) && DCard_Usage_Logs::count_calls_today( $registered_user['id'] ) >= DCard_Quotas::get_daily_ai_call_limit() ) {
 			DCard_Logger::info( 'session_draw_card - registered user hit daily AI call cap', array( 'user_id' => $registered_user['id'] ) );
 			return new WP_REST_Response( array(
 				'success' => false,
@@ -1251,14 +1255,7 @@ class DCard_REST_Controller {
 		// המשך בשיחה פתוחה היא קריאת AI בפני עצמה, אז נבדקת כאן גם כן,
 		// לא רק בשליפת הקלף. $registered_user נשלף כעת כבר למעלה (נדרש
 		// לבדיקת ההמרה ממסר לשיחה), נשתמש בו כאן בלי לשלוף אותו שוב.
-		if ( $registered_user && DCard_Usage_Logs::count_calls_today( $registered_user['id'] ) >= DCard_Quotas::get_daily_ai_call_limit() ) {
-			DCard_Logger::info( 'session_turn - registered user hit daily AI call cap', array( 'user_id' => $registered_user['id'] ) );
-			return new WP_REST_Response( array(
-				'success' => false,
-				'error'   => 'הגעת להיום למספר הפניות המרבי לקורא בקלפים. נשמח לפגוש אותך שוב מחר.',
-				'code'    => 'daily_limit_reached',
-			), 403 );
-		}
+		// המגבלה היומית אינה נבדקת כאן: שיחה שהתחילה (נבדקה ב-/draw-card בקלף הראשון) ממשיכה עד הסוף.
 
 		if ( ! empty( $session['drawn_cards'] ) ) {
 			$session['state']['stage'] = $this->stage_after_draw( $session['state']['stage'], count( $session['drawn_cards'] ) );
@@ -1417,12 +1414,24 @@ class DCard_REST_Controller {
 		$data = $this->enforce_summary_policy( $data, $turn_action, $is_final_turn, $asked_to_end, $can_suggest, $stuck_ok, $must_suggest, $new_turn_count >= $min_turns );
 		$data['speak'] = self::personalize_summary_closing( (string) $data['speak'], $session['user_name'] );
 
+		// הודעת "תיקון אי-הבנה" בלבד (clarification מהמודל) לא נספרת למינימום -
+		// עד CLARIFICATION_UNCOUNTED_MAX בסשן, כדי שמודל לא יוכל לסמן הכול ככה.
+		$clarif_used = isset( $state['clarification_uncounted'] ) ? (int) $state['clarification_uncounted'] : 0;
+		$is_clarification = ( ! $is_button_action && ! $is_final_turn && isset( $data['clarification'] ) && true === $data['clarification'] && $clarif_used < self::CLARIFICATION_UNCOUNTED_MAX && empty( $data['end_session'] ) );
+		if ( $is_clarification ) {
+			$new_turn_count      = (int) $state['turn_count'];
+			$new_card_turn_count = (int) $state['card_turn_count'];
+		}
+
 		// turn_count and card_turn_count are server-owned; everything else in
 		// memory_update is trusted.
 		$this->persist_memory_update( $session_token, $state, array_merge(
 			$data['memory_update'],
 			array( 'turn_count' => $new_turn_count, 'card_turn_count' => $new_card_turn_count )
 		), count( $session['drawn_cards'] ) );
+		if ( $is_clarification ) {
+			DCard_DB::update_state( $session_token, array( 'clarification_uncounted' => $clarif_used + 1 ) );
+		}
 		// "להמשיך": צינון - אין הצעת סיכום חדשה עד SUMMARY_COOLDOWN_TURNS הודעות
 		// אחרי. שדה state חדש (נשמר ב-state_json, בלי שינוי סכמת DB). חייב
 		// לרוץ אחרי persist_memory_update (ר' ההערה על דריסת state שם).

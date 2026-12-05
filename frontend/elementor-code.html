@@ -2348,7 +2348,7 @@
     // מוצג בקטן ואפור בתחתית תפריט ה-☰ (kb-version-marker), ונכתב גם
     // ל-console בכל טעינת עמוד - כדי שאפשר לוודא מהר, גם בלי לפתוח
     // DevTools, שגרסת ה-staging שנבדקת היא באמת זו שהודבקה לאחרונה.
-    const KB_VERSION = '2026-12-04 22:00';
+    const KB_VERSION = '2026-12-05 11:00';
     console.log('[DCard] KB_VERSION =', KB_VERSION);
 
     // ============================================================
@@ -2421,7 +2421,10 @@
             privacyPolicy: 'מדיניות פרטיות', // קישור בתחתית דף הכניסה, נעים להכיר ותפריט
             unlimited: 'ללא הגבלה',         // במקום מספר, במסלול ללא הגבלה (האזור שלי, חלון "נוצלו")
             connectionLost: 'החיבור נקטע לרגע. ההודעה שלך לא אבדה.', // שורת שגיאה בשיחה, עם "ניסיון חוזר"
-            sessionTimedOut: 'חלף זמן ארוך מדי ללא פעילות אז אני סוגר את השיחה ומזמין אותך לדבר שוב כשיהיה לך פנאי.' // שורה בשיחה אחרי חוסר פעילות ארוך
+            sessionTimedOut: 'חלף זמן ארוך מדי ללא פעילות אז אני סוגר את השיחה ומזמין אותך לדבר שוב כשיהיה לך פנאי.', // שורה בשיחה אחרי חוסר פעילות ארוך
+            sessionLost: 'לא הצלחתי לשחזר את החיבור לשיחה.', // אחרי ניסיון חוזר שנכשל, או כשהשרת מדווח שהשיחה נסגרה/פגה - עם שני כפתורים
+            sessionLostEmail: 'שליחת השיחה במייל', // כפתור בהודעת 'לא הצלחתי לשחזר'
+            sessionLostNew: 'שאלה חדשה' // כפתור בהודעת 'לא הצלחתי לשחזר'
         },
 
         // ---- שגיאות חיבור בתחילת סשן (שורה מעל כפתורי המסלול) ----
@@ -2633,7 +2636,7 @@
             planTitle: 'המסלול שלי',        // כותרת החלק הראשון
             guestPlan: 'אורח',              // שם המסלול למשתמש בחינם
             planName: 'מסלול {plan}',       // שם המסלול בכרטיס
-            pendingPlan: 'התשלום שלך כעת מתעדכן אצלנו. זה לוקח קצת זמן. אין טעם לחכות וכדאי להמשיך ולהשתמש בקורא בקלפים.', // בכרטיס המסלול, בזמן תשלום ממתין (במקום "אורח"), עם סימן טעינה
+            pendingPlan: 'התשלום שלך כעת מתעדכן אצלנו. זה לוקח קצת זמן. אפשר להמשיך ולהשתמש בקורא בקלפים.', // בכרטיס המסלול, בזמן תשלום ממתין (במקום "אורח"), עם סימן טעינה
             pendingSlow: 'זה לוקח יותר מהרגיל. אם המסלול לא יתעדכן בקרוב, <a href="#" data-kb-contact>כתבו לנו</a>.', // HTML - אחרי 3 דקות בלי עדכון. data-kb-contact = הקישור שפותח "כתבו לנו"
             cancelledTag: 'בוטל · פעיל עד {date}', // התגית בכרטיס אחרי ביטול
             nextBill: 'החיוב הבא: {date}',  // בכרטיס, במנוי פעיל
@@ -5297,6 +5300,7 @@
 
     // label: תווית שורת ה-AI - "הקורא" (ברירת מחדל) או "הקורא – המסר שלך ממני" (מסך קבלת מסר).
     function appendMessage(role, text, showFeedback, label) {
+        if ('ai' === role) kbRetryInFlight = false; // תשובה הגיעה - הניסיון החוזר הצליח
         // עוצר את סבב הטקסטים המתחלפים (clearInterval) ומסיר את חיווי ה"מקליד",
         // אם הם מוצגים - זה קורה תמיד לפני שמוצגת כל הודעה חדשה, ולכן בפועל
         // תמיד ברגע שמגיעה תשובה מה-API (הצלחה או שגיאה).
@@ -5471,7 +5475,36 @@
     // סעיף 3.5: "הודעת שגיאה - לא מופיעה כבועה. שורת התראה מתחת לשיחה,
     // רקע --blush... עם [ניסיון חוזר]". retryFn אופציונלי - בלעדיו (למשל
     // סשן שפג, אין טעם ב"ניסיון חוזר") מוצג רק הטקסט.
+    // ניסיון חוזר שכבר רץ ונכשל שוב -> 'לא הצלחתי לשחזר' (ר' kbShowSessionLost).
+    let kbRetryInFlight = false;
+    function kbShowSessionLost() {
+        stopTyping();
+        kbRetryInFlight = false;
+        const wrapper = document.createElement('div');
+        wrapper.style.clear = 'both';
+        wrapper.style.width = '100%';
+        const banner = document.createElement('div');
+        banner.className = 'kb-alert-banner';
+        const span = document.createElement('span');
+        span.textContent = kbT('common.sessionLost');
+        banner.appendChild(span);
+        const emailBtn = document.createElement('button');
+        emailBtn.type = 'button';
+        emailBtn.textContent = kbT('common.sessionLostEmail');
+        emailBtn.addEventListener('click', function () { kbOpenEmailModal(); });
+        const newBtn = document.createElement('button');
+        newBtn.type = 'button';
+        newBtn.textContent = kbT('common.sessionLostNew');
+        newBtn.addEventListener('click', function () { window.dcardStartNewReading(); });
+        banner.appendChild(emailBtn);
+        banner.appendChild(newBtn);
+        wrapper.appendChild(banner);
+        chatHistory.appendChild(wrapper);
+        chatHistory.scrollTop = chatHistory.scrollHeight;
+        lockChatInput();
+    }
     function appendErrorBanner(text, retryFn) {
+        if (retryFn && kbRetryInFlight) { kbShowSessionLost(); return; }
         stopTyping();
         const wrapper = document.createElement('div');
         wrapper.style.clear = 'both';
@@ -5488,6 +5521,7 @@
             retryBtn.textContent = kbT('common.retry');
             retryBtn.addEventListener('click', function () {
                 wrapper.remove();
+                kbRetryInFlight = true;
                 retryFn();
             });
             banner.appendChild(retryBtn);
@@ -6072,7 +6106,7 @@
                     throw new Error('kb_handled');
                 }
                 if (404 === drawRes.status) {
-                    appendErrorBanner(kbT('common.sessionTimedOut'));
+                    kbShowSessionLost();
                     lockChatInput();
                     throw new Error('kb_handled');
                 }
@@ -6311,12 +6345,16 @@
             const data = await res.json();
 
             if (404 === res.status) {
-                appendErrorBanner(kbT('common.sessionTimedOut'));
+                kbShowSessionLost();
                 lockChatInput();
                 return;
             }
+            if (409 === res.status) {
+                kbShowSessionLost();
+                return;
+            }
             if (!data.aiReply) {
-                appendErrorBanner(kbT('common.connectionLost'), function () { kbRunAiTurnForCard(cardId, mode, drawIndex, true); });
+                appendErrorBanner(( 429 === res.status && data.error ) ? data.error : kbT('common.connectionLost'), function () { kbRunAiTurnForCard(cardId, mode, drawIndex, true); });
                 return;
             }
 
@@ -6843,7 +6881,7 @@
                 }
             } else if (404 === res.status) {
                 stopTyping();
-                appendErrorBanner(kbT('common.sessionTimedOut'));
+                kbShowSessionLost();
                 lockChatInput();
             } else {
                 stopTyping();
@@ -6894,8 +6932,8 @@
         }
         // סעיף 3.5: "ניסיון חוזר" שולח שוב את אותה הודעה אחרונה (text, אותו
         // משתנה שכבר נשלח בפעם הראשונה) - לא מוסיף עוד בועת משתמש, לא סופר שוב.
-        function retryTurn() {
-            appendErrorBanner(kbT('common.connectionLost'), async function () {
+        function retryTurn(bannerText) {
+            appendErrorBanner(bannerText || kbT('common.connectionLost'), async function () {
                 try {
                     const { res, data } = await attemptTurn();
                     if (data.aiReply) {
@@ -6903,7 +6941,7 @@
                         if (!isFinalTurn && !data.endSession) maybeOfferAnotherCard(data.nextAction);
                         kbAfterTurnReply(data, isFinalTurn);
                     } else if (404 === res.status) {
-                        lockChatInput();
+                        kbShowSessionLost();
                     } else {
                         retryTurn();
                     }
@@ -6984,11 +7022,13 @@
                     chatHistory.appendChild(suggestRow);
                     suggestRow.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
                 }
-            } else if (404 === res.status) {
-                // אותו תיקון כמו ב-runCardAI למעלה (timeout אמיתי - הסשן
-                // כבר נמחק ע"י cleanup_old_sessions אחרי 2 שעות חוסר פעילות).
-                appendErrorBanner(kbT('common.sessionTimedOut'));
+            } else if (404 === res.status || 409 === res.status) {
+                // הסשן נסגר/פג (cleanup_old_sessions אחרי 2 שעות חוסר פעילות).
+                kbShowSessionLost();
                 lockChatInput();
+            } else if (429 === res.status) {
+                // יותר מדי בקשות - הודעת השרת עצמה, עם ניסיון חוזר.
+                retryTurn(data.error);
             } else {
                 // סעיף 3.5: שורת התראה עם "ניסיון חוזר" - שולח שוב בדיוק
                 // את אותה הודעה אחרונה, בלי להוסיף עוד בועת משתמש/לספור שוב.
